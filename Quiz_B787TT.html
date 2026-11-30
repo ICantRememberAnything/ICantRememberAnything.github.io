@@ -1,0 +1,818 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz CL B787</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  padding: 16px;
+  max-width: 800px;
+  margin: auto;
+}
+
+.question {
+  margin-bottom: 24px;
+}
+
+.question p {
+  font-size: 1.1rem;
+  font-weight: bold;
+}
+
+/* OPTION BLOCK */
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  margin: 10px 0;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+/* Bigger radio */
+.option input[type="radio"] {
+  transform: scale(1.4);
+}
+
+/* Feedback colors */
+.correct {
+  background-color: #d6f5d6;
+  border-color: #3aa63a;
+  /* color: green; */
+  font-weight: bold;
+  border: 2px solid #2e7d32;
+}
+
+.wrong {
+  background-color: #f8d7da;
+  border-color: #d9534f;
+  /* color: red; */
+  font-weight: bold;
+  border: 2px dashed #c62828;
+}
+
+/* Dark Mode */
+body.dark {
+  background-color: #121212;
+  color: #e0e0e0;
+}
+
+body.dark .option {
+  background-color: #1e1e1e;
+  border-color: #444;
+}
+
+body.dark .correct {
+  background-color: #234d23;
+  border-color: #4caf50;
+}
+
+body.dark .wrong {
+  background-color: #5a1e1e;
+  border-color: #f44336;
+}
+
+body.dark button {
+  background-color: #333;
+  color: #fff;
+  border: 1px solid #666;
+}
+
+/* Control Buttons */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.controls label {
+  font-size: 1rem;
+}
+
+.controls input[type="number"] {
+  width: 80px;
+  font-size: 1rem;
+  padding: 6px;
+}
+
+/* Keep bottom buttons visually separated */
+.bottom-controls {
+  margin-top: 30px;
+  border-top: 1px solid #ddd;
+  padding-top: 20px;
+}
+
+/* Buttons */
+.controls button {
+  font-size: 1rem;
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+
+/* Jump-to-top button */
+#topBtn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 12px 16px;
+  font-size: 1rem;
+  border-radius: 50%;
+}
+
+/* Buttons */
+button {
+  font-size: 1rem;
+  padding: 12px 16px;
+  margin: 12px 10px 12px 0;
+  border-radius: 8px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>Quiz CL B787</h2>
+<h3>Tự check lại đáp án nhé</h3>
+
+<div class="controls top-controls">
+  <label>
+    Chapter:
+    <select id="chapterSelect" onchange="chapterChanged()"></select>
+    <span id="chapterSize"></span>
+  </label>
+
+  <label>
+    From:
+    <input type="number" id="rangeStart" value="1" min="1">
+  </label>
+
+  <label>
+    To:
+    <input type="number" id="rangeEnd" value="50" min="1">
+  </label>
+
+  <label>
+    Number of questions:
+    <input type="number" id="questionCount" value="20" min="1">
+  </label>
+
+  <button onclick="selectAllInChapter()">All in range</button>
+
+  <label>
+    <input type="checkbox" id="shuffleToggle" checked>
+    Shuffle questions & answers
+  </label>
+
+  <label>
+    <input type="checkbox" id="instantToggle">
+    Instant feedback
+  </label>
+
+  <label>
+    <input type="checkbox" id="darkToggle">
+    Dark mode
+  </label>
+
+  <button onclick="resetQuiz()">Reset Quiz</button>
+
+  
+  <button onclick="reviewWrongQuestions()">
+  Wrong questions only
+  </button>
+
+</div>
+
+<div id="quiz"></div>
+
+<div id="wrongPanel">
+
+<b>Wrong questions:</b>
+
+<span id="wrongList">
+None
+</span>
+
+<br><br>
+
+<button onclick="reviewWrongQuestions()">
+Wrong questions only
+</button>
+
+<button onclick="clearWrongQuestions()">
+Clear history
+</button>
+
+</div>
+
+<hr>
+
+<button onclick="submitQuiz()">Submit</button>
+<button onclick="resetQuiz()">Reset Quiz</button>
+<button id="topBtn" onclick="scrollToTop()">⬆ Top</button>
+
+<p id="score"></p>
+
+<script>
+/* =========================
+   EDIT QUESTIONS HERE
+   ========================= */
+
+const originalQuestions = [
+{chapterID:"ATA_00_VS",questionID:1,chapter:"ATA 00",q:"1. The airplane has Electronic Equipment bays",options:["1","2","3"],answer:1},
+{chapterID:"ATA_00_VS",questionID:2,chapter:"ATA 00",q:"2. Fasteners used on the airplane is basically type",options:["Torque plus","Tri-star","Allen screws"],answer:0},
+{chapterID:"ATA_00_VS",questionID:3,chapter:"ATA 00",q:"3. Fiber optic cables are in colour",options:["Purple","Green","Blue"],answer:0},
+{chapterID:"ATA_00_VS",questionID:4,chapter:"ATA 00",q:"4. CDN consists of",options:["02 CCR and 02 FOX","06 ARS, 04 ACS, 04 FOX and connections (fiber optic and electrical)","21 RDC, 04 ACS, 06 ARS"],answer:1},
+{chapterID:"ATA_00_VS",questionID:5,chapter:"ATA 00",q:"5. How many RDC are there on the airplane?",options:["20","21","22"],answer:1},
+{chapterID:"ATA_00_VS",questionID:6,chapter:"ATA 00",q:"6. There are",options:["03 HDDs and 02 HUDs","04 HDDs and 02 HUDs","05 HDDs and 02 HUDs"],answer:2},
+{chapterID:"ATA_00_VS",questionID:7,chapter:"ATA 00",q:"7. Users interface with MFD displays in normal operation via",options:["CCD","Touch screens","Soft keys"],answer:0},
+{chapterID:"ATA_00_VS",questionID:8,chapter:"ATA 00",q:"8. Ground tests on MFD are done via menu",options:["Central Maintenance","STAT","CB"],answer:0},
+{chapterID:"ATA_00_VS",questionID:9,chapter:"ATA 00",q:"9. How many PAX door are there?",options:["9","8","10"],answer:1},
+{chapterID:"ATA_00_VS",questionID:10,chapter:"ATA 00",q:"10. How many cargo door are there?",options:["3","2","4"],answer:0},
+{chapterID:"ATA_00_VS",questionID:11,chapter:"ATA 00",q:"11. How many primary jack?",options:["3","5","8"],answer:0},
+{chapterID:"ATA_00_VS",questionID:12,chapter:"ATA 00",q:"12. Where can you wired connect to maintenance laptop?",options:["F/D, Fwd EE, Aft EE","F/D, Fwd Cargo, Aft Cargo","F/D"],answer:0},
+{chapterID:"ATA_00_VS",questionID:13,chapter:"ATA 00",q:"13. How do you know M/L wired connected?",options:["Connection type: Wired","On the right side of the MCDF, 2 circular arrows show, and the arrows turn","Connection type: Wired and on the rights side of the MCDF, 2 circular arrows show, and the arrows turn"],answer:2},
+{chapterID:"ATA_00_VS",questionID:14,chapter:"ATA 00",q:"14. What are the 2 types of Toolbox?",options:["Toolbox Remote and Toolbox Online","Toolbox Remote and Toolbox Mobile","Toolbox Online and Toolbox Mobile"],answer:0},
+{chapterID:"ATA_00_VS",questionID:15,chapter:"ATA 00",q:"15. Where is Toolbox Remote data stored?",options:["On a Boeing server","On the hard drive of the ML","On ground network"],answer:1},
+{chapterID:"ATA_00_VS",questionID:16,chapter:"ATA 00",q:"16. Where is Toolbox Online data stored?",options:["On a Boeing server","On the hard drive of the ML","On ground network"],answer:0},
+{chapterID:"ATA_00_VS",questionID:17,chapter:"ATA 00",q:"17. How do you get access to Toolbox Online data?",options:["Through MyBoeingFleet","Toolbox remote on Maintenance Laptop","Through hard drive"],answer:0},
+{chapterID:"ATA_00_VS",questionID:18,chapter:"ATA 00",q:"18. Look at this DMC: DMC-B787-A-24-25-00-1A-520A-A. What is the ATA code included in the number?",options:["25-00-01-A","24-25-00","520A-A"],answer:1},
+{chapterID:"ATA_00_VS",questionID:19,chapter:"ATA 00",q:"19. If you are connected to an airplane, the airplane identification data and the connection symbol in the TB remote homepage show:",options:["White","Green","The connection symbol is green, but the airplane identification data is white"],answer:1},
+{chapterID:"ATA_00_VS",questionID:20,chapter:"ATA 00",q:"20. How to show data that does not apply to the selected airplane in Toolbox remote?",options:["Click on the preference icon to select the Show Non-Applicable Data","Unclick on the preference icon to select the Show Non-Applicable Data","Default"],answer:0},
+{chapterID:"ATA_00_VS",questionID:21,chapter:"ATA 00",q:"21. How many major zone are there?",options:["7","8","9"],answer:1},
+{chapterID:"ATA_00_VS",questionID:22,chapter:"ATA 00",q:"22. Which major zone is the FWD cargo door in?",options:["100","200","800"],answer:2},
+{chapterID:"ATA_00_VS",questionID:23,chapter:"ATA 00",q:"23. Access panel 541CB:",options:["Third panel in zone 541","Third panel in zone 500","Second panel in zone 541A"],answer:0},
+{chapterID:"ATA_00_VS",questionID:24,chapter:"ATA 00",q:"24. Where is the E12 rack?",options:["Forward of the bulk cargo door opening","Forward of the aft cargo door opening","Alf of the bulk cargo door opening"],answer:0},
+{chapterID:"ATA_00_VS",questionID:25,chapter:"ATA 00",q:"25. Hydraulic systems have",options:["3000 psi","5000 psi","4000 psi"],answer:1},
+{chapterID:"ATA_00_VS",questionID:26,chapter:"ATA 00",q:"26. What is the cabin altitude for pressurization system",options:["6000 ft","7000 ft","8000 ft"],answer:0},
+{chapterID:"ATA_00_VS",questionID:27,chapter:"ATA 00",q:"27. Air Conditioning system uses air from",options:["Engine bleed system","APU blees system","Ambient air thru CACs"],answer:2},
+{chapterID:"ATA_00_VS",questionID:28,chapter:"ATA 00",q:"28. Most of airplane structure made from",options:["Aluminum alloy","Fiberglass Sandwich","CFRP"],answer:2},
+{chapterID:"ATA_00_VS",questionID:29,chapter:"ATA 00",q:"29. How to get access to the forward EE bay from the forward cargo compartment?",options:["You must remove a panel","Access door on the right side of the forward bulkhead wall","You cannot access"],answer:0},
+{chapterID:"ATA_00_VS",questionID:30,chapter:"ATA 00",q:"30. What colour is fiber optic cable?",options:["Yellow","Purple","White"],answer:1},
+{chapterID:"ATA_00_VS",questionID:31,chapter:"ATA 00",q:"31. Where is the inclinometers?",options:["Nose wheel well","Left MLG wheel well","Right MLG wheel well"],answer:0},
+{chapterID:"ATA_00_VS",questionID:32,chapter:"ATA 00",q:"32. Do you must install jack pad at 03 primary jacks?",options:["Yes","No, jack pads are part of the airplane body","No need jack pad"],answer:1},
+{chapterID:"ATA_00_VS",questionID:33,chapter:"ATA 00",q:"33. All 8 Passenger Entry Doors can be opened by externally or",options:["Externally only","Internally only","Externally or Internally"],answer:2},
+{chapterID:"ATA_00_VS",questionID:34,chapter:"ATA 00",q:"34. B787 is designed features with",options:["2 separate hydraulic systems: Yellow /Green with hydraulic pressure are 5000 psi","3 separate hydraulic systems: Yellow /Blue /Green with hydraulic pressure are 3000 psi","3 separate hydraulic systems: Left /Center /Right with hydraulic pressure are 5000 psi"],answer:2},
+{chapterID:"ATA_00_VS",questionID:35,chapter:"ATA 00",q:"35. B787 is electric airplane architecture design with",options:["No engine off-bleed of pneumatics","No engine off-bleed of pneumatics except engine anti-ice","No engine off-bleed of pneumatics except engine anti-ice and wing leading edge anti-ice system"],answer:1},
+{chapterID:"ATA_00_VS",questionID:36,chapter:"ATA 00",q:"36. How many main electronic equipment (EE) bays on B787",options:["There is only one Forward EE bay is below the flight deck and cabin floor, forward of the forward cargo compartment","There are 2 main electronic equipment (EE) bays: Forward EE bay and Aft EE bay is forward of the aft cargo compartment","There are 3 main electronic equipment (EE) bays: Forward EE, Aft EE bay and Auxiliary EE is next to Bulk cargo Door"],answer:1},
+{chapterID:"ATA_00_VS",questionID:37,chapter:"ATA 00",q:"37. How many passenger entry doors?",options:["Eight on each side of fuselage","Four on each side of fuselage","Two on each side of fuselage"],answer:1},
+{chapterID:"ATA_00_VS",questionID:38,chapter:"ATA 00",q:"38. How many Primary jack points are there on B787? ( The Primary jack points have jack pads which are part of the airplane body)",options:["3","5","8"],answer:0},
+{chapterID:"ATA_00_VS",questionID:39,chapter:"ATA 00",q:"39. On B787, where is the position of the cargo door?",options:["Forward, Aft cargo doors on right side and Bulk cargo door on left side of fuselage","Forward, Aft and Bulk cargo doors on right side of fuselage","Forward cargo doors on right side but Aft and Bulk cargo doors on left side of fuselage"],answer:0},
+{chapterID:"ATA_00_VS",questionID:40,chapter:"ATA 00",q:"40. On the 787, letter checks (A, B, C, D) are replaced by maintenance intervals for specific tasks. The Intervals can be",options:["Flight hours (FH) , flight cycles (FC) and flight day (FD)","Flight hours (FH) , flight cycles (FC) and Calendar time","Operation hours (OH), landing cycles (LC) and Calendar time"],answer:1},
+{chapterID:"ATA_00_VS",questionID:41,chapter:"ATA 00",q:"41. On the P5 overhead electrical panel, which one is a momentary-action switch?",options:["Main Battery switch","External power switch","APU generator switch"],answer:1},
+{chapterID:"ATA_00_VS",questionID:42,chapter:"ATA 00",q:"42. The 5 auxiliary jack points (Points D, E, F, G, and H) are used to",options:["Lift and lower the airplane","Stabilize the airplane for long term jacking","Lift and lower the airplane when main wheel and tire replacement."],answer:1},
+{chapterID:"ATA_00_VS",questionID:43,chapter:"ATA 00",q:"43. The Brake system on B787 are control and operation by",options:["Hydraulic","Electrical","Electrically control and Hydraulic operation"],answer:1},
+{chapterID:"ATA_00_VS",questionID:44,chapter:"ATA 00",q:"44. The CAN bus is/are",options:["One-way buses.","A bi-directional data bus.","A two-way bus"],answer:1},
+{chapterID:"ATA_00_VS",questionID:45,chapter:"ATA 00",q:"45. The CRN is connected to the Carbon Fiber Reinforced Plastic (CFRP) in intervals for",options:["Providing a Neutral line of the 03 phase AC generator system","Ground-fault circuit interrupter (GFCI) protection purposes","Lightning protection purposes"],answer:2},
+{chapterID:"ATA_00_VS",questionID:46,chapter:"ATA 00",q:"46. The current return network (CRN) contributes to the",options:["Airplane electro-magnetic interference (EMI) protection","Electromagnetic energy (EME)increment","High intensity radiation field (HIRF) effects increment"],answer:0},
+{chapterID:"ATA_00_VS",questionID:47,chapter:"ATA 00",q:"47. The current return network (CRN) is",options:["As part of the primary structure of the airplane","As part of the Electrical Power System","As part of the Common Core System"],answer:1},
+{chapterID:"ATA_00_VS",questionID:48,chapter:"ATA 00",q:"48. The current return network (CRN) provides a",options:["Return path for normal and fault ac and dc current from the loads to the sources","Supply path for normal AC and DC current from the sources to the loads","Return path for Onlyfault AC and DC current from the loads to the sources"],answer:0},
+{chapterID:"ATA_00_VS",questionID:49,chapter:"ATA 00",q:"49. The fuselage constant cross section shows the dimension",options:["Water lines (WL) from Nose Radom, Buttock lines (BL) and Radius (R) from the center of the fuselage","Water lines (WL) from a ground reference point, Buttock lines (BL) and Radius (R) from the wing attaches to the fuselage point","Water lines (WL) from a ground reference point, Buttock lines (BL) and Radius (R) from the center of the fuselage"],answer:2},
+{chapterID:"ATA_00_VS",questionID:50,chapter:"ATA 00",q:"50. The main components of the CRN are",options:["Tie brackets, Bars, circuit breaker","Bars, Straps, Tie brackets","Straps, primary structure, wiring"],answer:1},
+{chapterID:"ATA_00_VS",questionID:51,chapter:"ATA 00",q:"51. The plumb bob leveling scale (with the plumb bob installed) provides",options:["Airplane pitch data (nose up or nose down)","Airplane Roll data (which wing is up and which wing is down)","A graphical scale to show the airplane pitch and roll"],answer:2},
+{chapterID:"ATA_00_VS",questionID:52,chapter:"ATA 00",q:"52. To provide redundant current pathway, the CRN in the wing and empennage consists of multiple paths, which are:",options:["Connected electrically in parallel","Connected electrically in Serial","Separated electrically"],answer:0},
+{chapterID:"ATA_00_VS",questionID:53,chapter:"ATA 00",q:"53. What actions should be done when inspection found CRN component is damaged",options:["Determine the allowable damage limits and do repair","The CRN component damaged is not permitted, it should be replaced immediately","Ignore the CRN component damaged due to it no effect to aircraft airworthy"],answer:0},
+{chapterID:"ATA_00_VS",questionID:54,chapter:"ATA 00",q:"54. What are the color of CRN cables and straps",options:["CRN cables are green and straps are green","CRN cables are green and straps are puce","CRN cables are white and straps are green"],answer:0},
+{chapterID:"ATA_00_VS",questionID:55,chapter:"ATA 00",q:"55. When you tow the B787 airplane",options:["It is OK for Engine cowls to be open","Passenger entry doors and access doors must be closed and latched","Engine cowls must be closed and latched"],answer:2},
+{chapterID:"ATA_00_VS",questionID:56,chapter:"ATA 00",q:"56. How many type is the toolbox?",options:["Toolbox Remote or Toolbox Online","Toolbox Remote Offline or Toolbox Online","Only Toolbox Online"],answer:0},
+{chapterID:"ATA_00_VS",questionID:57,chapter:"ATA 00",q:"57. WHAT DOES THIS MEAN? -(DATA MODULE CODE (DMC) DMC-(B787)-A-(00-40-02)- 27A-00SA-D)",options:["AIRPLANEMODEL AND ATA CHAPTER/SECTION/SUBJECT","AIRPLANEMODEL AND ATA CHAPTER/SUB ATA /SUBJECT","AIRPLANEMODEL AND ATA CHAPTER//SUBJECT/ SECTION"],answer:0},
+{chapterID:"ATA_00_VS",questionID:58,chapter:"ATA 00",q:"58. WHY DOES THE B787 HAS LOWER CABIN ALTITUDE PRESSURIZATION (6000 FT)",options:["DUE TO CFRP STRENGTH","DUE TO CABON STRENGTH","DUE TO STEEL STRENGTH"],answer:0},
+{chapterID:"ATA_00_VS",questionID:59,chapter:"ATA 00",q:"59. HOW IS THE LOWER CABIN ALTITUDE PRESSURIZATION OF B787",options:["LOWER CABIN ALTITUDE PRESSURIZATION (6000 FT)","LOWER CABIN ALTITUDE PRESSURIZATION (5000 FT)","LOWER CABIN ALTITUDE PRESSURIZATION (7000 FT)"],answer:0},
+{chapterID:"ATA_00_VS",questionID:60,chapter:"ATA 00",q:"60. THE 787-9 IS SIMILAR TO THE 787-8 WITH THESE DIFFERENCES:",options:["LONGER RANGE, LONGER FUSELAGE, MORE PASSENGERS AND CARGO.","LONGER FUSELAGE, MORE PASSENGERS AND CARGO.","LONGER RANGE, LONGER FUSELAGE, MORE PASSENGERS."],answer:0},
+{chapterID:"ATA_00_VS",questionID:61,chapter:"ATA 00",q:"61. YOU USE AIRCRAFT DIMENSION DATA TO MAKE SURE OF PROPER CLEARANCE DURING:",options:["TAXI OR TOWING, POSITIONING IN TAIL DOCK.","TAXI OR TOWING","TAXI OR TOWING, POSITIONING IN TAIL DOCK, MAINTERNANCE"],answer:0},
+{chapterID:"ATA_00_VS",questionID:62,chapter:"ATA 00",q:"62. WHERE IS THE STATION POINT 0.00?",options:["STATION 0.00 IS A POINT IN FRONT OF THE AIRPLANE","STATION 0.00 IS A POINT IN BEHIND OF THE AIRPLANE","STATION 0.00 IS A POINT IN WBL OF THE AIRPLANE"],answer:0},
+{chapterID:"ATA_00_VS",questionID:63,chapter:"ATA 00",q:"63. IN ADDITION TO SYSTEMS THAT TRADITIONALLY GET ELECTRICAL POWER, THE 787 ELECTRICAL SYSTEM SUPPLIES POWER FOR:",options:["ENGINE START, PRESSURIZATION, WING ICE PROTECTION, STABILIZER TRIM, WHEEL BRAKE SYSTEMS.","ENGINE START, PRESSURIZATION, WING ICE PROTECTION, LANDING GEAR ALTERNATE EXTENSION SYSTEM","STABILIZER TRIM, WHEEL BRAKE SYSTEMS, NOSE GEAR STEARING SYSTEM."],answer:0},
+{chapterID:"ATA_00_VS",questionID:64,chapter:"ATA 00",q:"64. WHERE IS THE E12 EQUIPMENT RACK?",options:["THE E12 EQUIPMENT RACK IS IN THE BULK CARGO COMPARTMENT AND FORWARD OF THE DOOR CUTOUT.","THE E12 EQUIPMENT RACK IS IN THE BULK CARGO COMPARTMENT","THE E12 EQUIPMENT RACK IS IN THE FWD CARGO COMPARTMENT"],answer:0},
+{chapterID:"ATA_00_VS",questionID:65,chapter:"ATA 00",q:"65. Where is the plumb bob leveling scale?",options:["Nose wheel well","Left MLG wheel well","Right MLG wheel well"],answer:1},
+
+{chapterID:"ATA_31_VS",questionID:1,chapter:"ATA 31",q:"1. There is an EICAS transfer switch on the captain and the first officer EFIS/DSP control panel, the EICAS transfer switch use for",options:["Moves the EICAS display between the captain side and the first officer side","Removes some EICAS messages on the captain side and the first officer side","Shows secondary engine data from EICAS on the captain side"],answer:0},
+{chapterID:"ATA_31_VS",questionID:2,chapter:"ATA 31",q:"2. How many EICAS display can show on head-down display HDD at a time",options:["Only one","Just two","Maximum three"],answer:0},
+{chapterID:"ATA_31_VS",questionID:3,chapter:"ATA 31",q:"3. Which are displays unit usually operate as multifunction displays (MFD)",options:["The inboard head-down displays (HDD) and outboard HDD","The outboard head-down displays (HDD) and lower HDD","The inboard head-down displays (HDD) and lower HDD"],answer:2},
+{chapterID:"ATA_31_VS",questionID:4,chapter:"ATA 31",q:"4. There are 6 display switches on each DSP and MFK, The DSPs control",options:["Both onside MFD offside MFD","Only the onside MFD","Only the offside MFD"],answer:1},
+{chapterID:"ATA_31_VS",questionID:5,chapter:"ATA 31",q:"5. There are 6 display switches on each MFK, The MFK s control",options:["Only their side of the outboard HDD","Only their side of the inboard HDD","Only their side of the lower HDD"],answer:2},
+{chapterID:"ATA_31_VS",questionID:6,chapter:"ATA 31",q:"6. When you push the SYS switch when AC in the air, which page shown",options:["The FUEL synoptic usually shows","The flight control (FCTL) synoptic shows","The status page shows"],answer:0},
+{chapterID:"ATA_31_VS",questionID:7,chapter:"ATA 31",q:"7. Which is in the INFO page will shown when Push the INFO switch on an EFIS/DSP or MFK",options:["NAV DATABASE","CHECK LIST DATABASE","AIRPORT MAP DATABASE"],answer:2},
+{chapterID:"ATA_31_VS",questionID:8,chapter:"ATA 31",q:"8. Which is following condition will trigger the EICAS advisory message STAB GREENBAND",options:["Nose gear pressure transducer data has failed or is invalid","The stabilizer trim position pointer is within the green band indication","If either thrust lever goes to takeoff thrust and the stabilizer trim indication is not in the greenband"],answer:0},
+{chapterID:"ATA_31_VS",questionID:9,chapter:"ATA 31",q:"9. The master warning lights will not come on for these conditions",options:["Stall warning","Crew alerting","Configuration warnings"],answer:0},
+{chapterID:"ATA_31_VS",questionID:10,chapter:"ATA 31",q:"10. Where is the Underwater Locator Beacon gets power",options:["From main battery","From its own internal battery","From APU battery"],answer:1},
+{chapterID:"ATA_31_VS",questionID:11,chapter:"ATA 31",q:"11. Push the cockpit voice recorder (CVR) ERASE button to",options:["Do a test of the voice recorder function","Erase the flight data","Erase the audio data"],answer:2},
+{chapterID:"ATA_31_VS",questionID:12,chapter:"ATA 31",q:"12. On Airplane, Use the flight recorder download function on the Maintenance Laptop to download flight data from",options:["The forward FR","The Aft FR","Neither forward FR nor aft FR, flight data can only be downloaded in the shop"],answer:0},
+{chapterID:"ATA_31_VS",questionID:13,chapter:"ATA 31",q:"13. How many is the airplane condition monitoring function (ACMF) can operate at a time",options:["Only one ACMF session can operate at a time","Just two : one ACMF on ML and one ACMF on EFB","Maximum 03 : one ACMF on ML , one ACMF on EFB and one ACMF on MFD"],answer:0},
+{chapterID:"ATA_31_VS",questionID:14,chapter:"ATA 31",q:"14. How long does the Each flight recorders (FR) can store System parameters data",options:["Up to 2 hours","Up to 25 hours","Up to 255 hours"],answer:1},
+{chapterID:"ATA_31_VS",questionID:15,chapter:"ATA 31",q:"15. How long does the Each flight recorders (FR) can store audio data",options:["Up to 2 hours","Up to 25 hours","Up to 255 hours"],answer:0},
+{chapterID:"ATA_31_VS",questionID:16,chapter:"ATA 31",q:"16. The continuous parameter logging (CPL) function is a function off",options:["ACMF","CMCF","FDAF"],answer:0},
+{chapterID:"ATA_31_VS",questionID:17,chapter:"ATA 31",q:"17. Use the cursor control devices CCD to control the cursor on",options:["PDF format or the EFB display","MFD format or the EFB display","MFD format or the PFD display"],answer:1},
+{chapterID:"ATA_31_VS",questionID:18,chapter:"ATA 31",q:"18. How many flight recorders (FR) are there on B787-9",options:["One","Two","Has no component"],answer:1},
+{chapterID:"ATA_31_VS",questionID:19,chapter:"ATA 31",q:"19. An ALIGN HUD message on the combiner shown when the combiner",options:["Is in the correct deployed position","Is not in the correct deployed position","Is in the correct stowed position"],answer:1},
+{chapterID:"ATA_31_VS",questionID:20,chapter:"ATA 31",q:"20. Where is the Clock/flight information show on cockpit?",options:["On the lower part of each ND","On the inboard side of each PFD","On the outboard side of each PFD"],answer:2},
+{chapterID:"ATA_31_VS",questionID:21,chapter:"ATA 31",q:"21. What components format display data and make the images for the displays?",options:["Graphics generators","GPMs","Display units"],answer:0},
+{chapterID:"ATA_31_VS",questionID:22,chapter:"ATA 31",q:"22. Which switches change the primary flight display (PFD) to narrow format and move it to the inboard head-down display (HDD).",options:["PFD/MFD switches","Switches on display select panel","The EICAS transfer switch"],answer:0},
+{chapterID:"ATA_31_VS",questionID:23,chapter:"ATA 31",q:"23. What 2 devices can you use to control the cursor on the multifunction displays?",options:["CCD","Cursor control switch on the MFK","CCD and CURSOR CONTROL switch on the MFK"],answer:2},
+{chapterID:"ATA_31_VS",questionID:24,chapter:"ATA 31",q:"24. What happens when you push EICAS EVENT RCD switch on P8?",options:["Makes a manual snapshot of all maint pages","Makes a manual snapshot of selected maint page","Makes a manual snapshot of status page and EICAS page"],answer:0},
+{chapterID:"ATA_31_VS",questionID:25,chapter:"ATA 31",q:"25. The Aural alerts signal go to the first officer comm/warning speakers are sent from",options:["The first officer audio control panel and captain ACP","The first officer ACP","The observer ACP, the first officer ACP and captain ACP"],answer:1},
+{chapterID:"ATA_31_VS",questionID:26,chapter:"ATA 31",q:"26. The message 'ALIGN HUD' shows on the HUD combiner. What should you do?",options:["Move the combiner back and forth until it locks in the detent. If that does not work, do fault isolation procedure","Do fault isolation procedure","Adjust the combiner"],answer:0},
+{chapterID:"ATA_31_VS",questionID:27,chapter:"ATA 31",q:"27. The airplane condition monitoring function (ACMF) is a function in",options:["The common computing resource (CCR)","The core network system","Flight Recorder System"],answer:0},
+{chapterID:"ATA_31_VS",questionID:28,chapter:"ATA 31",q:"28. The flight data acquisition function (FDAF) is a software application in",options:["The common computing resource (CCR)","The core network system","Flight Recorders"],answer:2},
+{chapterID:"ATA_31_VS",questionID:29,chapter:"ATA 31",q:"29. Where is the forward FR gets power",options:["Directly from a left 28v dc bus","From a 28v dc bus through the recorder independent power supply (RIPS)","From hot battery bus"],answer:1},
+{chapterID:"ATA_31_VS",questionID:30,chapter:"ATA 31",q:"30. When airplane power is shut down normally, the recorder independent power supply (RIPS ) still supplies power to the forward FR",options:["For 10 minutes","For 15 minutes","Does not supplies power"],answer:0},
+{chapterID:"ATA_31_VS",questionID:31,chapter:"ATA 31",q:"31. Where is the area microphone of FR system located",options:["On the P40 pane","On the P5 pane","On the P56 pane"],answer:1},
+{chapterID:"ATA_31_VS",questionID:32,chapter:"ATA 31",q:"32. The FR starts the record function when:",options:["Parking brake release","The origin airport is entered during preflight","Push the cockpit voice recorder (CVR) ERASE button"],answer:1},
+{chapterID:"ATA_31_VS",questionID:33,chapter:"ATA 31",q:"33. Push the TEST switch on the CVR panel to do a test of the area microphone,the test will pass if",options:["Flight deck speakers does not make tone","Status message, VOICE RECORDER SYS, show","Flight deck speakers make a 1 kHz tone and Status message, VOICE RECORDER SYS, does not show"],answer:2},
+{chapterID:"ATA_31_VS",questionID:34,chapter:"ATA 31",q:"34. When the printer gets more than 1 input, the input will have priority in order",options:["CMCF,ACMF,PDS, DCMF and EFB","DCMF ,CMCF,ACMF,PDS, and EFB","DCMF ,ACMF,CMCF, PDS, and EFB"],answer:1},
+{chapterID:"ATA_31_VS",questionID:35,chapter:"ATA 31",q:"35. How does the flight recorders (FR) collect and store data",options:["Forward FR for the audio data and aft FR for the system parameters data","Forward FR for the system parameters data and aft FR for the audio data","Both FRs collect and store the same data"],answer:2},
+{chapterID:"ATA_31_VS",questionID:36,chapter:"ATA 31",q:"36. The recorder independent power supply (RIPS) provides backup power to:",options:["The forward flight recorder (FR).","The aft flight recorder (FR).","The flight deck area microphone."],answer:2},
+{chapterID:"ATA_31_VS",questionID:37,chapter:"ATA 31",q:"37. Which devices can not send print commands to the flight deck printer?",options:["Primary flight displays (PFD)","Captain EFB","Maintenance laptop"],answer:0},
+{chapterID:"ATA_31_VS",questionID:38,chapter:"ATA 31",q:"38. All 3 flight deck entry video surveillance system (FDEVSS) images show NO VIDEO SIGNAL error messages. The cause is a fault in the:",options:["FDEVSS software in the common computing resource (CCR) cabinet.","Surveillance camera interface unit (SCIU).","Capt EFB fault"],answer:1},
+{chapterID:"ATA_31_VS",questionID:39,chapter:"ATA 31",q:"39. What is the function of display and crew alert function (DCAF) ?",options:["Getting and processing aircraft system and crew input data, then making the graphic commands and sending them to HDDs and HUDs.","Getting and processing aircraft system and crew input data, then making the display commands and sending them to graphics generators.","Getting and processing aircraft system and crew input data, then making the display commands and sending them to EICAS."],answer:1},
+{chapterID:"ATA_31_VS",questionID:40,chapter:"ATA 31",q:"40. How many outputs does each graphics generator have?",options:["4","5","6"],answer:2},
+{chapterID:"ATA_31_VS",questionID:41,chapter:"ATA 31",q:"41. Where is the clock display?",options:["On auxiliary display of PFD.","On auxiliary display of ND.","On status page."],answer:0},
+{chapterID:"ATA_31_VS",questionID:42,chapter:"ATA 31",q:"42. Flight crews and maintenance personel use CCD (Cursor Control Device) to control the cursor and make a selections on:",options:["Either captain or FO side HDDs and EFB DUs","Onside inboard HDD, onside part of lower HDD and onside EFB DU.","Onside HUDs and EFB DUs."],answer:1},
+{chapterID:"ATA_31_VS",questionID:43,chapter:"ATA 31",q:"43. The EFIS(Electronic Flight Instrument System )/DSP(Display Select Panel) has this control for the NDs( Navigation Display):",options:["ND mode selector,range selector and map switches.","ND mode selector,EICAS transfer switch and map switches.","ND mode selector,EICAS transfer switch and meters switch."],answer:0},
+{chapterID:"ATA_31_VS",questionID:44,chapter:"ATA 31",q:"44. What shows on the HUD combiners when it is not in the correct deployed position?",options:["It shows blank.","OFF HUD.","ALIGN HUD."],answer:2},
+{chapterID:"ATA_31_VS",questionID:45,chapter:"ATA 31",q:"45. What is the function of RLS (Remote Light Sensor)?",options:["The RLS (Remote Light Sensor) sends an ambient light analog signalto the CDN (Common Data Network) for automatic brightness control of the HDD (Head-Down Display).","The RLS (Remote Light Sensor) sends an ambient light analog signal to the CDN (Common Data Network) for automatic indication of the HDD (Head-Down Display).","Both a and b are correct."],answer:0},
+{chapterID:"ATA_31_VS",questionID:46,chapter:"ATA 31",q:"46. If one GG (Graphics generator) failed, how many displays can show data?:",options:["7","6","4"],answer:1},
+{chapterID:"ATA_31_VS",questionID:47,chapter:"ATA 31",q:"47. The alternate EFIS (Electronic Flight Instrument System)/DSP (Display Select Panel) function is used for:",options:["Control all the switches on the captain and first officer EFIS (Electronic Flight Instrument System)/DSP (Display Select Panel) except for the cursor control selector.","Control all the switches on the captain and first officer EFIS (Electronic Flight Instrument System)/DSP (Display Select Panel) and the cursor control selector.","Control some switches on the captain and first officer EFIS (Electronic Flight Instrument System)/DSP (Display Select Panel) except for the cursor control selector."],answer:0},
+{chapterID:"ATA_31_VS",questionID:48,chapter:"ATA 31",q:"48. How to get access to CMCF(Central Maintenance Computing Function)?",options:["Using MFD (Multi Function Display) or ML (maintenance laptop)","Using MFD (Multi Function Display) , ML (maintenance laptop) or EFB (Electronic Flight Bag).","Using only MFD."],answer:1},
+{chapterID:"ATA_31_VS",questionID:49,chapter:"ATA 31",q:"49. What kind of messages on EICAS (Engine Indication and Crew Alerting System) display are crew alerting messages?",options:["Caution, comm and memo message.","Warrning, caution and advisory message.","Warrning, caution, memo and advisory message."],answer:1},
+{chapterID:"ATA_31_VS",questionID:50,chapter:"ATA 31",q:"50. If there is a status message, can we dispatch the aircraft?",options:["We must clear the message before dispatching the aircraft.","We must clear the message or defer the fault condition in accordance with MMEL before dispatching the aircraft.","None of above."],answer:1},
+{chapterID:"ATA_31_VS",questionID:51,chapter:"ATA 31",q:"51. How many flight recorders are there in the FRS (Flight Recorder System)?",options:["1","2","3"],answer:1},
+{chapterID:"ATA_31_VS",questionID:52,chapter:"ATA 31",q:"52. What data is recorded and stored in flight recorder?",options:["Flight parameters, flight compartment audio and datalink messages.","Last 20 hours of flight parameters.","Flight parameters and flight compartment audio."],answer:0},
+{chapterID:"ATA_31_VS",questionID:53,chapter:"ATA 31",q:"53. DCAF (Display and Crew Alerting Function) makes alerts and then send data to:",options:["Graphic generators - for display on the PDS (Primary Display System) and Master warning and caution lights","Graphic generators - for display on the PDS (Primary Display System), ACP (Audio Control Panel) - to make aural alerts and Master warning and caution lights","Graphic generators - for display on the PDS (Primary Display System), ACP (Audio Control Panel) - to make aural alerts"],answer:1},
+{chapterID:"ATA_31_VS",questionID:54,chapter:"ATA 31",q:"54. When does the stick shaker actuators cause the control columns to shake?",options:["When the airplane is near the stall condition","When Engine fire is detected","Both a and b are correct"],answer:0},
+{chapterID:"ATA_31_VS",questionID:55,chapter:"ATA 31",q:"55. To download of cockpit voice data from the FR (Flight Recorder) we can:",options:["Download data from the forward FR using airplane network","Download data directly from the aft FR using J4 connection","Download data from the forward FR and the aft FR in the shop"],answer:2},
+{chapterID:"ATA_31_VS",questionID:56,chapter:"ATA 31",q:"56. The DCAF uses the nose gear pressure transducer signals to:",options:["Do a check of the nose gear cylinder pressure","Do a check of the stabilizer green band position calculation","Do a check of the Air/Ground mode calculation"],answer:1},
+{chapterID:"ATA_31_VS",questionID:57,chapter:"ATA 31",q:"57. When getting more than 1 input, how does the printer work?",options:["The request from CMCF (Central Maintenance Computing Function) will be printed first,followed by DCMF(Data Communication Management Function), ACMF (Airplane Condition Monitoring Function), and EFB (Electronic Flight Bag)","The request from DCMF(Data Communication Management Function) will be printed first,followed by CMCF (Central Maintenance Computing Function), ACMF (Airplane Condition Monitoring Function), and EFB (Electronic Flight Bag)","The request from ACMF (Airplane Condition Monitoring Function) will be printed first,followed by CMCF (Central Maintenance Computing Function), DCMF(Data Communication Management Function), and EFB (Electronic Flight Bag)"],answer:1},
+{chapterID:"ATA_31_VS",questionID:58,chapter:"ATA 31",q:"58. When do master warning lights or master caution lights go off after coming on?",options:["When you push the aural cancel switch or the warning/caution condition goes away","Only when the warning/caution condition goes away","When you push the master/caution switch or the warning/caution condition goes away"],answer:2},
+{chapterID:"ATA_31_VS",questionID:59,chapter:"ATA 31",q:"59. DCAF (Display and Crew Alerting Function) is a software function in:",options:["GGM","GPM","PCM"],answer:1},
+{chapterID:"ATA_31_VS",questionID:60,chapter:"ATA 31",q:"60. How many HDD can be working normally if one GGM inop:",options:["5","4","3"],answer:0},
+{chapterID:"ATA_31_VS",questionID:61,chapter:"ATA 31",q:"61. How many outputs bus on each GGM can be ACTIVE at a time:",options:["6","4","2"],answer:2},
+{chapterID:"ATA_31_VS",questionID:62,chapter:"ATA 31",q:"62. On EFIS/DSP (EFIS and display select) panel, which switch is used to show and remove some EICAS msg:",options:["NEXT PAGE switch","PREV PAGE switch","CANC/RCL"],answer:2},
+{chapterID:"ATA_31_VS",questionID:63,chapter:"ATA 31",q:"63. On MAINT DATA PGS which function switch show actual data from airplane system:",options:["REAL display","MANUAL display","AUTO display"],answer:0},
+{chapterID:"ATA_31_VS",questionID:64,chapter:"ATA 31",q:"64. Which one supply power to RLS (Remote Light Sensor):",options:["Onside inboard HDD","Onside RPDU","Onside GGM"],answer:0},
+
+{chapterID:"ATA_42_VS",questionID:1,chapter:"ATA 42",q:"1. The left and right CCR cabinet each contain",options:["8 general processor modules (GPM)","ARINC 664 network cabinet switches (ACS)","Power conditioning modules (PCM)"],answer:0},
+{chapterID:"ATA_42_VS",questionID:2,chapter:"ATA 42",q:"2. PCM internal clock usual get power from",options:["Battery in clock it shelf","The hot battery bus (HBB)","One of the four 28v dc buses"],answer:1},
+{chapterID:"ATA_42_VS",questionID:3,chapter:"ATA 42",q:"3. The cooling air for each CCR cabinet normally comes from",options:["The common computing resource (CCR) cabinet fan and valve assembly","The aft equipment cooling system","The forward equipment cooling system"],answer:2},
+{chapterID:"ATA_42_VS",questionID:4,chapter:"ATA 42",q:"4. Can we dispatch the AC with 01 GPM faulty?",options:["Yes, the Boeing MMEL states 16 installed, 15 required for dispatch","No, If a GPM fails, the status 'NO GO' message, CCR GPM (N) L/R, shows","Yes, provided GPM defective is in GPM slot 8 (8L or 8R)"],answer:2},
+{chapterID:"ATA_42_VS",questionID:5,chapter:"ATA 42",q:"5. How many fiber optic translators (FOX) module are there in each CCR cabinet",options:["2","3","4"],answer:0},
+{chapterID:"ATA_42_VS",questionID:6,chapter:"ATA 42",q:"6. What state is NOT true when working with fiber optic cables",options:["Do not bend cables into a radius smaller than 1.5 inches (3.7 cm)","Never look into the end of a fiber optic cable when data is being transmitted","Try a repair splice of a damaged fiber optic cable before replacement"],answer:2},
+{chapterID:"ATA_42_VS",questionID:7,chapter:"ATA 42",q:"7. How many ARINC 664 network cabinet switches (ACS) are there in the CCS",options:["2","4","6"],answer:1},
+{chapterID:"ATA_42_VS",questionID:8,chapter:"ATA 42",q:"8. How many ARINC 664 network remote switches (ARS) are there in the common core system (CCS)",options:["2","4","6"],answer:2},
+{chapterID:"ATA_42_VS",questionID:9,chapter:"ATA 42",q:"9. The ARS / ARINC 664 network cabinet switches (ACS) are:",options:["Software Unloadable","Software loadable","Only software loadable when shop visit"],answer:1},
+{chapterID:"ATA_42_VS",questionID:10,chapter:"ATA 42",q:"10. The 21 remote data concentrators (RDC) on CCS:",options:["Change fiber optic data to ARINC 664 electrical signal data","Change airplane system data to ARINC 664 format","Send and receive ARINC 664 electrical signal data to and from fiber optic translator (FOX) modules"],answer:1},
+{chapterID:"ATA_42_VS",questionID:11,chapter:"ATA 42",q:"11. Where is located of the left common computing resource (CCR) cabinets",options:["In the main wheel well box, left side of the airplane.","In the Aft electronic equipment (EE) bay","In the forward electronic equipment (EE) bay"],answer:2},
+{chapterID:"ATA_42_VS",questionID:12,chapter:"ATA 42",q:"12. Which components is not contains in Each CCR cabinet",options:["ARINC 664 network cabinet switches (ACS)","Fiber optic translator (FOX) modules","Remote data concentrators (RDC)"],answer:2},
+{chapterID:"ATA_42_VS",questionID:13,chapter:"ATA 42",q:"13. Which components is not part of the common data network (CDN)",options:["General processor modules (GPM)","ARINC 664 network cabinet switches (ACS)","Fiber optic translator (FOX) modules"],answer:0},
+{chapterID:"ATA_42_VS",questionID:14,chapter:"ATA 42",q:"14. Which type of switch that connects to airplane systems completely through the CDN",options:["Hardwire interface","Digital PIP interface","Combined digital and hardwire interface"],answer:1},
+{chapterID:"ATA_42_VS",questionID:15,chapter:"ATA 42",q:"15. There are 2 CCS power-up modes:",options:["Uninhibited and Inhibited mode","Unattended and attended mode","Normal and alternate mode"],answer:0},
+{chapterID:"ATA_42_VS",questionID:16,chapter:"ATA 42",q:"16. Where is location of CCR (Common Computing Resource) cabinets?",options:["In the aft equipment center","In the forward equipment center","In the forward crown area"],answer:1},
+{chapterID:"ATA_42_VS",questionID:17,chapter:"ATA 42",q:"17. How many channels does each RDC (Remote Data Concentrator) have",options:["One","Two","Three"],answer:1},
+{chapterID:"ATA_42_VS",questionID:18,chapter:"ATA 42",q:"18. How many ARS(ARINC 664 network remote switch) are there in CCS",options:["6","4","2"],answer:0},
+{chapterID:"ATA_42_VS",questionID:19,chapter:"ATA 42",q:"19. How many ACS (ARINC 664 network cabinet switch) are there in CCS",options:["6","4","2"],answer:1},
+{chapterID:"ATA_42_VS",questionID:20,chapter:"ATA 42",q:"20. Usual cooling for each common computing resource (CCR) cabinet is from",options:["The forward electronic equipment (E/E) cooling system","The common computing resource (CCR) cabinet fan and valve assembly","The aft electronic equipment (E/E) cooling system"],answer:0},
+{chapterID:"ATA_42_VS",questionID:21,chapter:"ATA 42",q:"21. The common computing resource (CCR) cabinet fan and valve assembly get power from",options:["The General Processing Module (GPM)","The power conditioning modules (PCM)","The Remote Power Distribution Unit (RPDU)"],answer:1},
+{chapterID:"ATA_42_VS",questionID:22,chapter:"ATA 42",q:"22. There are 2 startup modes for the CCS:",options:["Uninhibited and inhibited modes","Unattended and attended modes","Primary and secondary modes"],answer:0},
+{chapterID:"ATA_42_VS",questionID:23,chapter:"ATA 42",q:"23. The CCS will start in the inhibited mode under the following circumstances:",options:["Airplane is in the air; Fuel cutoff switches are in not cutoff position; No fuel cutoff switch data is available","Airplane on the ground; Fuel cutoff switches are in cutoff position; one fuel cutoff switch data is available","Airplane is not in the air; one Fuel cutoff switche is in not cutoff position; fuel cutoff switches data are available"],answer:0},
+{chapterID:"ATA_42_VS",questionID:24,chapter:"ATA 42",q:"24. Some components have a direct connection with the CDN ( do not connect to the RDCs). Where can you see the status of these connections:",options:["The CDN LRU maintenance pages","The CCS/CDN status page","The CCS RDC'S maintenance pages"],answer:0},
+{chapterID:"ATA_42_VS",questionID:25,chapter:"ATA 42",q:"25. There are 3 CDN LRU maintenance pages, These pages show:",options:["The status of the line replaceable units","The status of the interface connections","The status of components in the CCR"],answer:1},
+{chapterID:"ATA_42_VS",questionID:26,chapter:"ATA 42",q:"26. Can we dispatch B787 with an inoperative Remote Data Concentrator (RDC)?",options:["Yes, if An inoperative RDC installed into the RDC 19 position","Yes, If An inoperative RDC not installed into the RDC 19 position","No, due to the CCS RDCs are different and not interchangeable"],answer:0},
+{chapterID:"ATA_42_VS",questionID:27,chapter:"ATA 42",q:"27. Only power down one CCR cabinet at a time to:",options:["Keep a copy of the circuit breaker data in the other CCR cabinet intact","Keep a copy of the ACMF fault history data in the other CCR cabinet","Keep the airplane config data contend in GPMs L1, L4 and R1 off CCR"],answer:0},
+{chapterID:"ATA_42_VS",questionID:28,chapter:"ATA 42",q:"28. Which modules in the CCR (Common Computing Resource) cabinet are not part of CCS (Common Core System):",options:["02 PCMs (Power Conditioning Module)","02 GGs (Graphics Generators)","02 FOX (Fiber Optic translator Module)"],answer:1},
+{chapterID:"ATA_42_VS",questionID:29,chapter:"ATA 42",q:"29. What is the function of FOX?",options:["Changing electrical data to fiber optic data and vice versa","Contain application software and doing some aircraft data calculation","Both a and b are correct"],answer:0},
+{chapterID:"ATA_42_VS",questionID:30,chapter:"ATA 42",q:"30. What kind of connection does the ACS (ARINC 664 network cabinet switch) have:",options:["Electrical connection to GPMs and FOXs","Electrical connection to GPMs and fiber optic connection to FOXs","Electrical connection to GPMs and ARS"],answer:0},
+{chapterID:"ATA_42_VS",questionID:31,chapter:"ATA 42",q:"31. How do the RDC channels connect to network switch channels?",options:["RDC Channel A and B respectively connect to network switch channel A and B","Each of RDC channel A and B connect to both network switch channel A and B","Neither a and b is correct"],answer:0},
+{chapterID:"ATA_42_VS",questionID:32,chapter:"ATA 42",q:"32. What kind of mean /signals that all interfaces inside the CCR cabinets use",options:["Copper wire/Electrical signals data","Fiber optic cable/Fiber optic date","Copper wire/ standard Ethernet format data"],answer:0},
+{chapterID:"ATA_42_VS",questionID:33,chapter:"ATA 42",q:"33. On every CCR cabinet, normally each PCM will supplies power to",options:["All of the modules","One half of the modules","All of the modules except two graphic generator (GG)s"],answer:1},
+{chapterID:"ATA_42_VS",questionID:34,chapter:"ATA 42",q:"34. One type of switch connections to airplane systems is",options:["Digital PIP interface through the CDN","Hardwire interface go through the CDN","Combined digital and PIP interface"],answer:0},
+
+{chapterID:"ATA_45_VS",questionID:1,chapter:"ATA 45",q:"1. The CMCF provides these function",options:["The Engine performance","Trend analysis of maintenance data","Engine balancing"],answer:2},
+{chapterID:"ATA_45_VS",questionID:2,chapter:"ATA 45",q:"2. Where is central maintenance computing function (CMCF) software located",options:["CCR","Core network","FCE"],answer:0},
+{chapterID:"ATA_45_VS",questionID:3,chapter:"ATA 45",q:"3. Which one is the CMCF can not show",options:["Maintenance laptop (ML)","Electronic flight bag (EFB)","Primary flight display (PFD)"],answer:2},
+{chapterID:"ATA_45_VS",questionID:4,chapter:"ATA 45",q:"4. How many CMCF sessions can show simultaneous",options:["2","3","4"],answer:2},
+{chapterID:"ATA_45_VS",questionID:5,chapter:"ATA 45",q:"5. How to show the Airplane Functions Menu",options:["Use the ML maintenance control display function (MCDF) software","Use the EFB DU touchscreen or line select keys (LSK)","Use PDS flight deck cursor control device (CCD)"],answer:0},
+{chapterID:"ATA_45_VS",questionID:6,chapter:"ATA 45",q:"6. The P5 GND TEST switch is ENABLE position, the switch gives a signal to",options:["Inhibit ground test operation and other functions","Permit ground test operation and other functions","Permit the software data load operation"],answer:1},
+{chapterID:"ATA_45_VS",questionID:7,chapter:"ATA 45",q:"7. Where do you get to GROUND TESTS selection on CMCF",options:["LINE MAINTENANCE Selection","EXTENDED MAINTENANCE Selection","OTHER FUNCTIONS Selection"],answer:0},
+{chapterID:"ATA_45_VS",questionID:8,chapter:"ATA 45",q:"8. How to set the control source of CMCF data",options:["Use INPUT MONITORING","Use PROXIMITY SENSOR RIGGING","Use CENTRAL MAINTENANCE COMPUTER SWITCH CONTROL"],answer:2},
+{chapterID:"ATA_45_VS",questionID:9,chapter:"ATA 45",q:"9. FDEs or MMs fault state are LATCHED, it mean",options:["System continues to report fault to CMCF","System fault does not exists","CMCF or system memory keeps fault"],answer:2},
+{chapterID:"ATA_45_VS",questionID:10,chapter:"ATA 45",q:"10. To clear a latched FDE , you should",options:["No action require","Do a task to clear a latched FDE","Reset the airplane power"],answer:1},
+{chapterID:"ATA_45_VS",questionID:11,chapter:"ATA 45",q:"11. The CMCF shows the FDEs by time:",options:["Most recent FDE shows first","The oldest FDE shows first","Have no time order"],answer:0},
+{chapterID:"ATA_45_VS",questionID:12,chapter:"ATA 45",q:"12. To use the onboard data load function (ODLF), the position of the flight deck P5 GND TEST switch must be in",options:["DATA LOAD/ENABLE","ENABLE","NORM"],answer:0},
+{chapterID:"ATA_45_VS",questionID:13,chapter:"ATA 45",q:"13. How to distribute the loadable software airplane parts (LSAP) from the airline server to the airplane when the terminal wireless system is inoperative",options:["Use the software maintenance tool (SMT) on Maintenance laptop","Use Onboard Boeing electronic distribution system (OBEDS) on file server module","The software maintenance tool (SMT) on Electronic flight bag (EFB)"],answer:0},
+{chapterID:"ATA_45_VS",questionID:14,chapter:"ATA 45",q:"14. Do the OPERATIONAL TEST to",options:["Complete check of a system and/or component in its usual configuration","Confirms that a system and/or component operates correctly","Does checks of interfaces to/from a system and/or component"],answer:1},
+{chapterID:"ATA_45_VS",questionID:15,chapter:"ATA 45",q:"15. What does the FLIGHT LEG TRANSITION ENABLE/DISABLE prevent",options:["Flight leg change during engine operation for maintenance","The storage of faults during maintenance","The storage of faults during engine operation for maintenance"],answer:0},
+{chapterID:"ATA_45_VS",questionID:16,chapter:"ATA 45",q:"16. What does the onboard data load function (ODLF) use for",options:["Load the LSAPs to the airplane systems","Find and delete LSAPs from the airplane core network cabinet","Distribute software to the OBEDS when the terminal wireless system is unavailable"],answer:0},
+{chapterID:"ATA_45_VS",questionID:17,chapter:"ATA 45",q:"17. What does the onboard storage management (OSM) function use for",options:["Load the LSAPs to the airplane system","Manages the data on the airplane core network cabinet file server module (FSM)","Distribute software to the OBEDS when the terminal wireless system is unavailable"],answer:1},
+{chapterID:"ATA_45_VS",questionID:18,chapter:"ATA 45",q:"18. The airplane condition monitoring function (ACMF) is a function in",options:["The common computing resource (CCR)","The core network system","Flight Recorder System"],answer:0},
+{chapterID:"ATA_45_VS",questionID:19,chapter:"ATA 45",q:"19. The continuous parameter logging (CPL) function is a function off",options:["ACMF","CMCF","FDAF"],answer:0},
+{chapterID:"ATA_45_VS",questionID:20,chapter:"ATA 45",q:"20. How many is the airplane condition monitoring function (ACMF) can operate at a time",options:["Only one ACMF session can operate at a time","Just two : one ACMF on ML and one ACMF on EFB","Maximum 03 : one ACMF on ML , one ACMF on EFB and one ACMF on MFD"],answer:0},
+{chapterID:"ATA_45_VS",questionID:21,chapter:"ATA 45",q:"21. Which step in the fault isolation process is 'Return to the fault isolation task'",options:["3","5","6"],answer:1},
+{chapterID:"ATA_45_VS",questionID:22,chapter:"ATA 45",q:"22. How does The CMCF (Central Maintenance Computing Function) operate?",options:["One CMCF on ML and one CMCF can operates at a time","Maximum three CMCF (Central Maintenance Computing Function) can operates at a time","Only one CMCF (Central Maintenance Computing Function) operates at a time"],answer:2},
+{chapterID:"ATA_45_VS",questionID:23,chapter:"ATA 45",q:"23. The CMCF (Central Maintenance Computing Function) menu and screens show on these components:",options:["ML (Maintenance Laptop), EFB (Electronic Flight Bag), Multi Function Display","ML (Maintenance Laptop), PFD (Primary Flight Display), Multi Function Display","ML (Maintenance Laptop), EFB (Electronic Flight Bag), Head-up Display"],answer:0},
+{chapterID:"ATA_45_VS",questionID:24,chapter:"ATA 45",q:"24. The CMCF (Central Maintenance Computing Function) has logic that uses P5 GND TEST selector switch position, the position are:",options:["OFF, ENABLE, DATA LOAD/ENABLE","NORM, DATA LOAD, DATA LOAD/ENABLE","NORM, ENABLE, DATA LOAD/ENABLE"],answer:2},
+{chapterID:"ATA_45_VS",questionID:25,chapter:"ATA 45",q:"25. The CMCF (Central Maintenance Computing Function) is a software part off which component on CCR (Common Computing Resource) cabinets",options:["GG (Graphic Generator)","PCM (Power Conditioning module)","GPM (General processor module)"],answer:2},
+{chapterID:"ATA_45_VS",questionID:26,chapter:"ATA 45",q:"26. How to load the CMCF (Central Maintenance Computing Function) application and/or LSAP (Loadable Software Airplane Part) to the correct GPM (General Processing Module)?",options:["Use the OSM (Onboard Storage Management)","Use the ODLF (Onboard Data Load Function)","Use the SMT (Software Maintenance Tool)"],answer:1},
+{chapterID:"ATA_45_VS",questionID:27,chapter:"ATA 45",q:"27. Airplane is on the ground, flight leg transition is enabled, The CMCF (Central Maintenance Computing Function) transitions the present flight leg to previous flight leg when:",options:["Engine starts or both engines are running and the last door transitions from open to closed","Both engines are off and the last door transitions from open to closed","Engine starts or both engines are running and the last door transitions from manual to auto"],answer:0},
+{chapterID:"ATA_45_VS",questionID:28,chapter:"ATA 45",q:"28. What are the Non-correlated MM (Maintenance Message)s?",options:["MMs are those messages that relate to a FDE (Flight Deck Effect),or MO (Maintenance Memo), or SMT (Scheduled Maintenance Task)","MM s are those messages that do not relate to a FDE (Flight Deck Effect), or MO (Maintenance Memo), or SMT (Scheduled Maintenance Task)","MM (Maintenance Message)s that do not occur during a storable flight phase store in SRAM (Static Random Access Memory)"],answer:1},
+{chapterID:"ATA_45_VS",questionID:29,chapter:"ATA 45",q:"29. In the main CMCF (Central Maintenance Computing Function) menus, Where can you find the Non-correlated MM (Maintenance Message)s",options:["Present leg faults, Existing faults, Fault history","Inbound flight deck effects, Present leg faults, Fault history","Existing Flight Deck Effects, Existing faults, Fault history"],answer:0},
+{chapterID:"ATA_45_VS",questionID:30,chapter:"ATA 45",q:"30. Three activities of a MM (Maintenance Message) are : Active ,Latched, Not Active. The MM shows Not Active if",options:["A system always monitors for faults and a fault is present","System finds a fault and does not continue to use the related equipment","System always monitors for a fault and a fault does not remain"],answer:2},
+{chapterID:"ATA_45_VS",questionID:31,chapter:"ATA 45",q:"31. CMCF (Central Maintenance Computing Function) shows an FDE (Flight Deck Effect) as one of these : Active ,Latched, Not Active. A latched FDE (Flight Deck Effect) is:",options:["An FDE (Flight Deck Effect) that currently shows in the flight deck","A status message or a SMT (Scheduled Maintenance Task)","An FDE (Flight Deck Effect) that no longer shows on the flight deck"],answer:1},
+{chapterID:"ATA_45_VS",questionID:32,chapter:"ATA 45",q:"32. The conditions that cause the CMCF (Central Maintenance Computing Function) to change to Maintenance flight phases(MT) are:",options:["Airplane is in the air and P5 GND TEST switch is in 'ENABLE' or 'DATA LOAD/ENABLE' position","The 'DISABLE' is selected on the maintenance enable/disable dialog box of the CMCF display","The 'ENGINE BALANCING' is selected on the CMCF display"],answer:2},
+{chapterID:"ATA_45_VS",questionID:33,chapter:"ATA 45",q:"33. The software components necessary for the ACMF (Airplane Condition Monitoring Function) operation are:",options:["CMCF (Central Maintenance Computing Function) partition, AMI (Airline Modifiable Information), DGA (Data Gathering Application) partition, LDI (Loadable Diagnostic Information) database","ACMF partition, AMI (Airline Modifiable Information), DGA (Data Gathering Application) partition, PMT (Port Mapping Table)","DFDAF (Digital Flight Data Acquisition Function) partition, AMI (Airline Modifiable Information), DGA (Data Gathering Application) partition, CPL (Continuous Parameter Logging)"],answer:1},
+{chapterID:"ATA_45_VS",questionID:34,chapter:"ATA 45",q:"34. To use the Onboard Data Load Function (ODLF) and the Ground Test function on the maintenance laptop, the type of Wireless Connection must be:",options:["Wireless Initial Connection or Wired Connection","Wireless Limited Connection or Wired Connection","Wireless Full Connection or Wired Connection"],answer:2},
+{chapterID:"ATA_45_VS",questionID:35,chapter:"ATA 45",q:"35. How many Ethernet ports on the airplane for maintenance laptop connection?",options:["Three: in the flight deck, forward EE Bay, and aft EE Bay","Two : in the flight deck and aft EE Bay","Three: in the flight deck, Cabin, and APU compartment"],answer:0},
+{chapterID:"ATA_45_VS",questionID:36,chapter:"ATA 45",q:"36. How many maximum number of connection that maintenance laptop can connect at the same time?",options:["Three for wireless connections, four for wired connections","Three for wired connections, four for wireless connections","Three for wired connections, One for wireless connections"],answer:1},
+{chapterID:"ATA_45_VS",questionID:37,chapter:"ATA 45",q:"37. Which devices can you use to install LSAP (Loadable Software Airplane Part)?",options:["Maintenance laptop with wireless Limited Connection","An Electronic Flight Bag Display Unit (EFB DU)","A Multi Function Display Display Unit (MFD DU)"],answer:1},
+{chapterID:"ATA_45_VS",questionID:38,chapter:"ATA 45",q:"38. How many Onboard Data Load Function (ODLF) session can operate at a time?",options:["One ODLF session (one on ML or one on EFB)","Two ODLF session (one on ML and one on EFB)","Three ODLF session (one on ML, one on Left EFB and one on Right EFB)"],answer:0},
+{chapterID:"ATA_45_VS",questionID:39,chapter:"ATA 45",q:"39. To select text on Central Maintenance Computing Function (CMCF) screens on a Multifunction Display (MFD), you can use:",options:["CURSOR CONTROL on the Multifunction keypad (MFK)","The Cursor Control Device (CCD)","the ENTER switch on EFB Electronic Unit (EFB EU)"],answer:1},
+{chapterID:"ATA_45_VS",questionID:40,chapter:"ATA 45",q:"40. The engine balancing function of CMCF lets you balance an engine without engine ground-run, select The PERFORM BALANCE on The engine balancing main menu to:",options:["Find where to Add and Remove weights from the engine","Make the Engine Monitor Unit calculate and change its balance data","Do Engine ground-run test after finishing Engine balance procedure"],answer:0},
+{chapterID:"ATA_45_VS",questionID:41,chapter:"ATA 45",q:"41. Where does the ACMF(Airplane Condition Monitoring Function) main menu show:",options:["ML(Maintenance Laptop) and MFD(Multi Function Display)DU(Display Unit)","EFB (Electronic Flight Bag)DU (Display Unit) and MFD(Multi Function Display)DU(Display Unit)","ML(Maintenance Laptop) and EFB (Electronic Flight Bag)DU (Display Unit)"],answer:2},
+{chapterID:"ATA_45_VS",questionID:42,chapter:"ATA 45",q:"42. How many type of TEST on CMCF",options:["1","2","3"],answer:2},
+{chapterID:"ATA_45_VS",questionID:43,chapter:"ATA 45",q:"43. How many step does the fault isolation process on the airplane have",options:["3","5","6"],answer:2},
+
+{chapterID:"ATA_46_VS",questionID:1,chapter:"ATA 46",q:"1. Core network system has 2 physical networks:",options:["Open data network (ODN) and Isolated data network (IDN)","Isolated data network (IDN) and common data network (CDN)","Open data network (ODN) and ground networks"],answer:0},
+{chapterID:"ATA_46_VS",questionID:2,chapter:"ATA 46",q:"2. Ethernet ports for a wired connection of the maintenance laptop?",options:["Connect directly to the common data network","Connect directly to the open data network","Connect directly to the isolated data network"],answer:2},
+{chapterID:"ATA_46_VS",questionID:3,chapter:"ATA 46",q:"3. How many CWLU (Crew Wireless LAN Unit) antennas are installed on the airplane?",options:["5 CWLU (Crew Wireless LAN Unit) antennas","4 CWLU (Crew Wireless LAN Unit) antennas","1 CWLU (Crew Wireless LAN Unit) antennas"],answer:0},
+{chapterID:"ATA_46_VS",questionID:4,chapter:"ATA 46",q:"4. How many Ethernet ports are there in core network system",options:["3","2","4"],answer:0},
+{chapterID:"ATA_46_VS",questionID:5,chapter:"ATA 46",q:"5. How the EFB (Electronic Flight Bag) EU (Electronics Unit) controls the EFB (Electronic Flight Bag) DU (Display Unit)",options:["Control its on-side DU","Control its off-side DU","One EFB EU controls two EFB DU, another is standby"],answer:0},
+{chapterID:"ATA_46_VS",questionID:6,chapter:"ATA 46",q:"6. Push the XFR button on the captain electronic flight bag (EFB) display unit (DU) to",options:["show the display from the first officer EFB DU","prevent the first officer EFB DU from showing the display","show the status message off airplane from captain EFB DU"],answer:0},
+{chapterID:"ATA_46_VS",questionID:7,chapter:"ATA 46",q:"7. SYSTEM FAULT LOG shows fault messages from the EFB that related to",options:["airplane system faults (core network system)","EFB faults only (not airplane system faults)","Restarting the EFB operational software is fault"],answer:1},
+{chapterID:"ATA_46_VS",questionID:8,chapter:"ATA 46",q:"8. The core network cabinet is controlled by",options:["core network system software in CCR","no controls for the core network cabinet","core network controller on FWD EE bay"],answer:1},
+{chapterID:"ATA_46_VS",questionID:9,chapter:"ATA 46",q:"9. The Light emitting diodes (LED) on the face of the NIM show",options:["the NIM in the core network cabinet is failure","module status in the core network cabinet","the status of Ethernet gateway module (EGM)"],answer:1},
+{chapterID:"ATA_46_VS",questionID:10,chapter:"ATA 46",q:"10. The SYSTEM CONFIG function on the EFB MAINTENANCE page will show",options:["hardware and non-loadable software parts","all Airplane LSAPs","all loadable EFB software parts"],answer:2},
+{chapterID:"ATA_46_VS",questionID:11,chapter:"ATA 46",q:"11. The Wireless network antenna on the top of the fuselage over the flight compartment is the:",options:["Crew Wireless LAN Unit antenna","Terminal Wireless LAN Unit antenna","Satcom antenna"],answer:1},
+{chapterID:"ATA_46_VS",questionID:12,chapter:"ATA 46",q:"12. To delete EFB Electronic (EU) software by EFB Display Unit (DU), how to make sure The EFB (Electronic Flight Bag) received on-ground status?",options:["The LOAD MODE button is shown with gray background and white letters on the DU's screen","The LOAD MODE button is shown black background with cyan letters and border on DU's screen","The DELETE LSAP is shown with gray background and white letters on the DU's screen"],answer:0},
+{chapterID:"ATA_46_VS",questionID:13,chapter:"ATA 46",q:"13. What are the EFB (Electronic Flight Bag) components in the flight compartment",options:["02 Electronic Flight Bag Display Unit and one Terminal Wireless LAN Unit","02 Electronic Flight Bag Electronics Unit and one Terminal Wireless LAN Unit","02 Electronic Flight Bag Display Unit and two Cursor Control Device"],answer:0},
+{chapterID:"ATA_46_VS",questionID:14,chapter:"ATA 46",q:"14. Where are the EFB (Electronic Flight Bag) EU (Electronics Unit)s located?",options:["in the AFT equipment center","in the forward equipment center","in the flight compartment"],answer:1},
+{chapterID:"ATA_46_VS",questionID:15,chapter:"ATA 46",q:"15. Where are the wired connection points for connecting ML(maintenance laptop) to the airplane?",options:["Flight deck ethernet port between the observers seats","Forward electronic equipment (EE) bay ethernet port and Aft EE bay Ethernet port.","Both of above"],answer:2},
+{chapterID:"ATA_46_VS",questionID:16,chapter:"ATA 46",q:"16. Where does the EFB system send and receive data from",options:["the core network system","the common core system","the Maintenance laptop"],answer:0},
+{chapterID:"ATA_46_VS",questionID:17,chapter:"ATA 46",q:"17. Where does the electronic flight bag (EFB) display unit (DU) get power?",options:["From its onside EFB EU","From NIM in Core network system","From onside 28 VDC bus"],answer:0},
+{chapterID:"ATA_46_VS",questionID:18,chapter:"ATA 46",q:"18. Where is the captain side electronic flight bag (EFB) Electronic unit (DU) located?",options:["In the flight deck on the side wall panels, outboard of the captain","In the forward EE bay at E2-2 rack","In the flight deck behind the overhead panels"],answer:1},
+{chapterID:"ATA_46_VS",questionID:19,chapter:"ATA 46",q:"19. Where is the Core Network Cabinet located?",options:["In forward EE bay","In Aft EE bay","In flight deck"],answer:0},
+{chapterID:"ATA_46_VS",questionID:20,chapter:"ATA 46",q:"20. Where is the Core Network Cabinet located?",options:["On the E3 equipment rack in the aft electronic equipment center","On the E1 equipment rack in the forward electronic equipment center","On the E2 equipment rack in the forward electronic equipment center"],answer:1},
+{chapterID:"ATA_46_VS",questionID:21,chapter:"ATA 46",q:"21. Which component controls the CSM (Controller Server Module) in Core Network System?",options:["The software in CCR (Common Computing Resource) cabinet","The CIS (Crew Information System)/MS (Maintenance System) file server module","There are no controls for the CSM (Controller Server Module)"],answer:2},
+{chapterID:"ATA_46_VS",questionID:22,chapter:"ATA 46",q:"22. Which component in Core Network System have LED on it to shows the power and status of the controller server module",options:["Air blocking module","NIM (Network Interface Module)","EGM (Ethernet Gateway Module)"],answer:1},
+{chapterID:"ATA_46_VS",questionID:23,chapter:"ATA 46",q:"23. Which condition below let the ACMF function on the EFB is available?",options:["Airplane in Climb (CL) Flight Phase and below 10,000 feet altitude","Airplane in the air and below 10,000 feet altitude","Airplane on ground or airplane above 10,000 feet altitude"],answer:2},
+{chapterID:"ATA_46_VS",questionID:24,chapter:"ATA 46",q:"24. Which condition below let the Onboard Data Load Function (ODLF) function on the EFB is available",options:["Airplane in the air and below 10,000 feet altitude","Airplane on the ground","Airplane in the air"],answer:1},
+{chapterID:"ATA_46_VS",questionID:25,chapter:"ATA 46",q:"25. Which type of video signal that the surveillance camera interface unit (SCIU) sends to the electronic flight bag system",options:["analog","digital","fiber optic"],answer:1},
+
+
+];
+
+
+
+/* =========================
+   LOGIC (DON'T TOUCH)
+   ========================= */
+
+let questions = [];
+
+let wrongQuestions = {}; /* 08/08/26 */
+let reviewWrongMode = false; /* 01/08/26 */
+
+/* Shuffle array */
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+/* Shuffle answers */
+function shuffleOptions(q) {
+  const paired = q.options.map((opt, i) => ({
+    text: opt,
+    correct: i === q.answer
+  }));
+  shuffleArray(paired);
+  q.options = paired.map(p => p.text);
+  q.answer = paired.findIndex(p => p.correct);
+}
+
+/* Render quiz */
+function renderQuiz() {
+  const quizDiv = document.getElementById("quiz");
+  quizDiv.innerHTML = "";
+  document.getElementById("score").innerText = "";
+
+  questions.forEach((q, i) => {
+    let html = `<div class="question"><p>${i+1}. ${q.q}</p>`;
+    q.options.forEach((opt, j) => {
+      html += `
+        <label class="option" data-q="${i}" data-o="${j}">
+          <input type="radio" name="q${i}" value="${j}" onchange="handleInstant(${i})">
+          <span>${opt}</span>
+        </label><br>
+      `;
+    });
+    html += `</div>`;
+    quizDiv.innerHTML += html;
+  });
+}
+
+/* Submit */
+function submitQuiz() {
+  let score = 0;
+
+  questions.forEach((q, i) => {
+    const selected = document.querySelector(`input[name="q${i}"]:checked`);
+    const labels = document.querySelectorAll(`label[data-q="${i}"]`);
+
+    labels.forEach((label, j) => {
+      if (j === q.answer) label.classList.add("correct");
+      if (selected && j === +selected.value && j !== q.answer) {
+        label.classList.add("wrong");
+        // wrongQuestions.add(q.originalIndex); /* 01/08/26 */
+        if (!wrongQuestions[q.chapterID]) {
+            wrongQuestions[q.chapterID] = new Set();
+        }
+
+        wrongQuestions[q.chapterID].add(q.questionID);
+      }
+    });
+
+    if (selected && +selected.value === q.answer) score++;
+
+    document
+      .querySelectorAll(`input[name="q${i}"]`)
+      .forEach(r => r.disabled = true);
+  });
+
+  updateWrongQuestionList(); /* 01/08/26 */
+
+  let correct_percentage = ((score / questions.length) * 100).toFixed(2);
+
+  document.getElementById("score").innerText =
+    `Score: ${score} / ${questions.length} (${correct_percentage}%)`;
+}
+
+/* Instant Feedback */
+function handleInstant(qIndex) {
+  if (!document.getElementById("instantToggle").checked) return;
+
+  const q = questions[qIndex];
+  const selected = document.querySelector(`input[name="q${qIndex}"]:checked`);
+  const labels = document.querySelectorAll(`label[data-q="${qIndex}"]`);
+
+  labels.forEach((label, j) => {
+    if (j === q.answer) label.classList.add("correct");
+    if (selected && j === +selected.value && j !== q.answer) {
+      label.classList.add("wrong");
+      if (!wrongQuestions[q.chapterID]) {
+          wrongQuestions[q.chapterID] = new Set();
+      }
+
+      wrongQuestions[q.chapterID].add(q.questionID); /* 08/08/26 */
+    }
+  });
+
+  
+  updateWrongQuestionList(); /* 01/08/26 */
+
+  // Lock this question
+  document
+    .querySelectorAll(`input[name="q${qIndex}"]`)
+    .forEach(r => r.disabled = true);
+}
+
+
+/* Reset */
+function resetQuiz() {
+  const shuffleEnabled = document.getElementById("shuffleToggle").checked;
+  const selectedChapter = document.getElementById("chapterSelect").value;
+
+  let count = parseInt(document.getElementById("questionCount").value);
+  let start = parseInt(document.getElementById("rangeStart").value);
+  let end = parseInt(document.getElementById("rangeEnd").value);
+
+  // Get chapter pool
+  let pool = originalQuestions
+      .filter(q => q.chapter === selectedChapter)
+      .map(q => JSON.parse(JSON.stringify(q))); /* 01/08/26 */ // ver2 //
+
+  if (pool.length === 0) {
+    alert("No questions in this chapter.");
+    return;
+  }
+
+  // Clamp range
+  if (isNaN(start) || start < 1) start = 1;
+  if (isNaN(end) || end > pool.length) end = pool.length;
+
+  if (start > end) [start, end] = [end, start];
+
+  // Apply range (convert to 0-based index)
+  pool = pool.slice(start - 1, end);
+
+  // Fix count
+  if (isNaN(count) || count < 1) count = pool.length;
+  if (count > pool.length) count = pool.length;
+
+  // Deep copy
+  // pool = JSON.parse(JSON.stringify(pool)); // ver 1 //
+  
+  pool = pool.map(q => JSON.parse(JSON.stringify(q))); /* 01/08/26 */
+
+  // Shuffle questions if enabled
+  if (shuffleEnabled) shuffleArray(pool);
+
+  // Pick N
+  questions = pool.slice(0, count);
+
+  // Shuffle answers if enabled
+  if (shuffleEnabled) {
+    questions.forEach(shuffleOptions);
+  }
+
+  renderQuiz();
+}
+
+
+/* Question Subsets Selection */
+function populateChapterSelect() {
+  const select = document.getElementById("chapterSelect");
+  select.innerHTML = "";
+
+  const chapters = [...new Set(originalQuestions.map(q => q.chapter))];
+
+  chapters.forEach(ch => {
+    const opt = document.createElement("option");
+    opt.value = ch;
+    opt.textContent = ch;
+    select.appendChild(opt);
+  });
+
+  updateChapterSize(); //
+}
+
+function selectAllInChapter() {
+  const selectedChapter = document.getElementById("chapterSelect").value;
+
+  let start = parseInt(document.getElementById("rangeStart").value);
+  let end = parseInt(document.getElementById("rangeEnd").value);
+
+  let pool = originalQuestions.filter(q => q.chapter === selectedChapter);
+
+  if (isNaN(start) || start < 1) start = 1;
+  if (isNaN(end) || end > pool.length) end = pool.length;
+
+  if (start > end) [start, end] = [end, start];
+
+  const rangeSize = end - start + 1;
+
+  document.getElementById("questionCount").value = rangeSize;
+
+  resetQuiz();
+}
+
+function updateChapterSize() {
+  const selectedChapter = document.getElementById("chapterSelect").value;
+
+  const size = originalQuestions.filter(
+    q => q.chapter === selectedChapter
+  ).length;
+
+  document.getElementById("chapterSize").textContent =
+    `(${size} questions)`;
+
+  // Reset range to full chapter
+  document.getElementById("rangeStart").value = 1;
+  document.getElementById("rangeEnd").value = size;
+}
+
+/* Wrong Quesions Storing and Recalling*/
+function updateWrongQuestionList(){
+
+    const list =
+        document.getElementById("wrongList");
+
+    const selectedChapter =
+        document.getElementById("chapterSelect").value;
+
+    const currentQuestion =
+        originalQuestions.find(
+            q => q.chapter === selectedChapter
+        );
+
+    const chapterID = currentQuestion.chapterID;
+
+
+    if (!wrongQuestions[chapterID] ||
+        wrongQuestions[chapterID].size === 0){
+
+        list.innerHTML="None";
+        return;
+    }
+
+
+    list.innerHTML =
+        [...wrongQuestions[chapterID]]
+        .sort((a,b)=>a-b)
+        .join(", ");
+
+}
+
+function reviewWrongQuestions(){
+
+    const shuffleEnabled =
+        document.getElementById("shuffleToggle").checked;
+
+    const selectedChapter =
+        document.getElementById("chapterSelect").value;
+    
+    const currentQuestion =
+        originalQuestions.find(
+            q => q.chapter === selectedChapter
+        );
+    
+    const chapterID = currentQuestion.chapterID;
+
+
+    if (!wrongQuestions[chapterID] ||
+        wrongQuestions[chapterID].size === 0){
+
+        alert("No wrong questions in this chapter.");
+        return;
+    }
+
+
+    // Get only wrong questions
+    let pool =
+        originalQuestions
+        .filter(q =>
+            q.chapterID === chapterID &&
+            wrongQuestions[chapterID]
+            .has(q.questionID)
+        )
+        .map(q =>
+            JSON.parse(JSON.stringify(q))
+        );
+
+
+    // Shuffle question order
+    if (shuffleEnabled) {
+        shuffleArray(pool);
+    }
+
+
+    // Shuffle answers
+    if (shuffleEnabled) {
+        pool.forEach(shuffleOptions);
+    }
+
+
+    questions = pool;
+    // document.getElementById("questionCount").value = questions.length;
+
+    renderQuiz();
+
+}
+
+function clearWrongQuestions(){
+
+    wrongQuestions.clear();
+
+    updateWrongQuestionList();
+
+}
+
+function chapterChanged(){
+
+    updateChapterSize();
+
+    updateWrongQuestionList();
+
+}
+
+/* Jump to Top */
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+
+/* Dark Mode */
+document.getElementById("darkToggle").addEventListener("change", e => {
+  document.body.classList.toggle("dark", e.target.checked);
+});
+
+
+/* Initial load */
+
+originalQuestions.forEach((q, i) => {
+    q.originalIndex = i;
+});
+
+populateChapterSelect();
+resetQuiz();
+</script>
+
+</body>
+</html>
