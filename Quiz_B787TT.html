@@ -119,13 +119,161 @@ body.dark button {
 }
 
 /* Jump-to-top button */
-#topBtn {
+/* #topBtn {
   position: fixed;
   bottom: 20px;
   right: 20px;
   padding: 12px 16px;
   font-size: 1rem;
   border-radius: 50%;
+}
+*/
+#topBtn {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1001;
+  margin: 0;
+  padding: 11px 14px;
+  border: 1px solid #888;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.22);
+  font-size: .95rem;
+}
+
+
+/* Fixed question navigator */
+#questionNavigatorToggle {
+  position: fixed;
+  right: 20px;
+  bottom: 72px;
+  z-index: 1001;
+  margin: 0;
+  padding: 11px 14px;
+  border: 1px solid #888;
+  border-radius: 999px;
+  background: #f3f3f3;
+  color: #111;
+  box-shadow: 0 2px 8px rgba(0,0,0,.22);
+  font-size: .95rem;
+}
+
+#questionNavigator {
+  position: fixed;
+  right: 20px;
+  bottom: 140px;
+  z-index: 1000;
+  width: min(290px, calc(100vw - 40px));
+  max-height: min(58vh, 460px);
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid #aaa;
+  border-radius: 14px;
+  background: #fff;
+  color: #111;
+  box-shadow: 0 4px 18px rgba(0,0,0,.25);
+}
+
+#questionNavigator[hidden] { display: none !important; }
+
+.navigator-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.navigator-header button {
+  margin: 0;
+  padding: 4px 9px;
+  font-size: 1.1rem;
+}
+
+#questionGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#questionGrid button {
+  min-width: 0;
+  min-height: 42px;
+  margin: 0;
+  padding: 7px 4px;
+  border: 1px solid #aaa;
+  border-radius: 8px;
+  background: #f2f2f2;
+  color: #111;
+  font-weight: 600;
+}
+
+#questionGrid button.nav-answered {
+  border: 2px solid #3977b8;
+  background: #e4effb;
+}
+
+#questionGrid button.nav-correct {
+  border: 2px solid #2e7d32;
+  background: #d6f5d6;
+  color: #174d1a;
+}
+
+#questionGrid button.nav-wrong {
+  border: 2px solid #c62828;
+  background: #f8d7da;
+  color: #8b1717;
+}
+
+#navigatorSubmit {
+  display: block;
+  width: 100%;
+  margin: 14px 0 0;
+  border-radius: 9px;
+  font-weight: bold;
+}
+
+body.dark #questionNavigator {
+  background: #202020;
+  color: #eee;
+  border-color: #666;
+}
+
+body.dark #questionNavigatorToggle {
+  background: #333;
+  color: #fff;
+  border-color: #777;
+}
+
+body.dark #questionGrid button {
+  background: #333;
+  color: #eee;
+  border-color: #666;
+}
+
+body.dark #questionGrid button.nav-answered {
+  background: #20364b;
+  border-color: #6da8e0;
+}
+
+body.dark #questionGrid button.nav-correct {
+  background: #234d23;
+  color: #eaffea;
+  border-color: #4caf50;
+}
+
+body.dark #questionGrid button.nav-wrong {
+  background: #5a1e1e;
+  color: #ffeaea;
+  border-color: #f44336;
+}
+
+.question { scroll-margin-top: 16px; }
+
+@media (max-width: 480px) {
+  #questionNavigatorToggle { right: 14px; bottom: 76px; }
+  #questionNavigator { right: 14px; bottom: 132px; width: min(280px, calc(100vw - 28px)); }
+  #topBtn { right: 14px; bottom: 14px; }
 }
 
 /* Buttons */
@@ -136,11 +284,66 @@ button {
   border-radius: 8px;
 }
 
+
+/* Exam landing page */
+.home-page {
+  max-width: 620px;
+  margin: 35px auto;
+  text-align: center;
+}
+.exam-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+.exam-buttons button, .all-button {
+  width: 100%;
+  min-height: 76px;
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: bold;
+  border: 1px solid #aaa;
+  border-radius: 12px;
+}
+.exam-buttons button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.exam-chapters {
+  font-size: 0.88rem;
+  font-weight: normal;
+  line-height: 1.35;
+}
+.all-button {
+  margin-top: 14px;
+  min-height: 64px;
+}
+#backHomeBtn {
+  margin-bottom: 14px;
+}
+@media (max-width: 420px) {
+  .exam-buttons { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 
 <body>
 
+<!-- HOME / EXAM SELECTION PAGE -->
+<div id="homePage" class="home-page">
+  <h2>Quiz CL B787</h2>
+  <h3>Select a question bank</h3>
+  <button class="all-button" onclick="openQuizBank(null)">All</button>
+  <div id="examButtons" class="exam-buttons"></div>
+</div>
+
+<!-- EXISTING QUIZ PAGE -->
+<div id="quizPage" style="display:none;">
+<button id="backHomeBtn" onclick="goHome()">← Choose another exam</button>
 <h2>Quiz CL B787</h2>
 <h3>Tự check lại đáp án nhé</h3>
 
@@ -218,14 +421,38 @@ Clear history
 
 <button onclick="submitQuiz()">Submit</button>
 <button onclick="resetQuiz()">Reset Quiz</button>
+
+<!-- Floating question navigator -->
+<div id="questionNavigator" hidden>
+  <div class="navigator-header">
+    <strong>Question Navigator</strong>
+    <button type="button" onclick="toggleQuestionNavigator(false)" aria-label="Close question navigator">×</button>
+  </div>
+  <div id="questionGrid"></div>
+  <button id="navigatorSubmit" type="button" onclick="submitQuiz()">Submit</button>
+</div>
+<button id="questionNavigatorToggle" type="button" onclick="toggleQuestionNavigator()" aria-expanded="false">
+  Summary
+</button>
 <button id="topBtn" onclick="scrollToTop()">⬆ Top</button>
 
 <p id="score"></p>
+
+</div> <!-- end quizPage -->
 
 <script>
 /* =========================
    EDIT QUESTIONS HERE
    ========================= */
+
+// Exam-to-chapter mapping. The chapter IDs must match originalQuestions.
+const exams = [
+  { examID: "EXAM_1", name: "Exam 1", chapters: ["ATA_00_VS", "ATA_31_VS", "ATA_42_VS", "ATA_45_VS","ATA_46_VS"] },
+  { examID: "EXAM_2", name: "Exam 2", chapters: ["ATA_22_VS", "ATA_23_VS", "ATA_24_VS", "ATA_34_VS"] },
+  //{ examID: "EXAM_3", name: "Exam 3", chapters: ["ATA_46_VS"] }
+];
+
+let selectedExamID = null;
 
 const originalQuestions = [
 {chapterID:"ATA_00_VS",questionID:1,chapter:"ATA 00",q:"1. The airplane has Electronic Equipment bays",options:["1","2","3"],answer:1},
@@ -464,6 +691,387 @@ const originalQuestions = [
 {chapterID:"ATA_46_VS",questionID:24,chapter:"ATA 46",q:"24. Which condition below let the Onboard Data Load Function (ODLF) function on the EFB is available",options:["Airplane in the air and below 10,000 feet altitude","Airplane on the ground","Airplane in the air"],answer:1},
 {chapterID:"ATA_46_VS",questionID:25,chapter:"ATA 46",q:"25. Which type of video signal that the surveillance camera interface unit (SCIU) sends to the electronic flight bag system",options:["analog","digital","fiber optic"],answer:1},
 
+{chapterID:"ATA_22_VS",questionID:1,chapter:"ATA 22",q:"1. A failure of the auto-pilot system causes:",options:["A. Master warning light and Aural alert","B. EICAS warning message - AUTOPILOT DISC and Master warning light","C. Master warning light, Aural alert and EICAS warning message"],answer:2},
+{chapterID:"ATA_22_VS",questionID:2,chapter:"ATA 22",q:"2. Auto-pilot flight director data shows on:",options:["A. navigation display (ND)","B. PFD","C. HUD"],answer:0},
+{chapterID:"ATA_22_VS",questionID:3,chapter:"ATA 22",q:"3. Can the aircraft be dispatched with BDAs of three control axis inoperative?",options:["A. All could be inoperative provide affected actuators deactivated and auto-pilot function still operate normally","B. All could be inoperative provide affected actuators deactivated and auto pilot function INOPERATIVE, the aircraft must be also dispatched with MEL Item 22-11-01.","C. All could be inoperative provide the flight crew has been warned about the work load increasing during flight."],answer:0},
+{chapterID:"ATA_22_VS",questionID:4,chapter:"ATA 22",q:"4. During take off, the AUTO POP UP mean:",options:["A. The F/D commands automatically show on the PFDs /HUDs even if there is a F/D switch is in the OFF position","B. The F/D commands automatically show on the PFDs /HUDs even if the F/D switches are in the OFF position","C. The A/P commands automatically show on the PFDs /HUDs even if the A/P switches are in the OFF position"],answer:1},
+{chapterID:"ATA_22_VS",questionID:5,chapter:"ATA 22",q:"5. Engine trim equalization is active when:",options:["A. Both A/T arm switches are on","B. A/T to be engaged.","C. Both A/T arm switches are on and then A/T to be engaged."],answer:0},
+{chapterID:"ATA_22_VS",questionID:6,chapter:"ATA 22",q:"6. For removal and installation of the autopilot disconnect switch, you must:",options:["A. Install a rig pin in the control wheel.","B. Install a collar and warning tag in the control wheel.","C. Move the control wheel full travel first."],answer:0},
+{chapterID:"ATA_22_VS",questionID:7,chapter:"ATA 22",q:"7. For takeoff, the auto flight function commands are:",options:["A. Pitch, roll","B. Pitch, roll, thrust","C. Pitch, roll, yaw"],answer:1},
+{chapterID:"ATA_22_VS",questionID:8,chapter:"ATA 22",q:"8. For the aircraft dispatch with one auto throttle servo motor inoperative, which is correct procedure?",options:["A. Thrust levers must be manually set for whole flight route.","B. Thrust levers must be manually set for take off and go around thrust.","C. Affected thrust lever must be manually set for take off and go around thrust."],answer:1},
+{chapterID:"ATA_22_VS",questionID:9,chapter:"ATA 22",q:"9. How many Auto-pilot Disconnect Switch are there?",options:["A. 2","B. 3","C. 4"],answer:0},
+{chapterID:"ATA_22_VS",questionID:10,chapter:"ATA 22",q:"10. How many Back Drive Actuators (BDA) are there on B787?",options:["A. Two: captain and f/o side","B. Three: pitch, roll, and yaw control","C. Four : captain and F/O and two observer side"],answer:1},
+{chapterID:"ATA_22_VS",questionID:11,chapter:"ATA 22",q:"11. How many copies of the AFF software are there?",options:["A. 3","B. 4","C. 1"],answer:0},
+{chapterID:"ATA_22_VS",questionID:12,chapter:"ATA 22",q:"12. How many FCM on aircraft?",options:["A. 3","B. 4","C. 5"],answer:0},
+{chapterID:"ATA_22_VS",questionID:13,chapter:"ATA 22",q:"13. How many procedures are there to manually disconnect the auto throttle?",options:["A. 1","B. 2","C. 3"],answer:1},
+{chapterID:"ATA_22_VS",questionID:14,chapter:"ATA 22",q:"14. How to engage the autopilot",options:["A. Push either of the 2 autopilot engage switches on the MCP","B. Push both autopilot engage switches on the MCP","C. Push either of the 2 Auto throttle Arm Switches"],answer:0},
+{chapterID:"ATA_22_VS",questionID:15,chapter:"ATA 22",q:"15. How to make an ATC data uplink active:",options:["A. Accept the uplink to move the data to the MCP uplink window","B. Push the XFR switch to move the data to the active window.","C. Accept the uplink and then Push the XFR switch to move the data to the active window"],answer:2},
+{chapterID:"ATA_22_VS",questionID:16,chapter:"ATA 22",q:"16. How to manually disconnect the auto-throttle?",options:["A. Push either A/T disconnect switch on the thrust levers","B. Move either A/T arm switches on the MCP to the OFF position","C. Push either autopilot disconnect switch on control wheel"],answer:0},
+{chapterID:"ATA_22_VS",questionID:17,chapter:"ATA 22",q:"17. How to manually disconnect the auto-throttle?",options:["A. Push either A/T disconnect switch on the thrust levers","B. Push both A/T disconnect switch on the thrust levers","C. Move either A/T arm switches on the MCP to the OFF position."],answer:0},
+{chapterID:"ATA_22_VS",questionID:18,chapter:"ATA 22",q:"18. In the flight level change (FLCH) mode, how is the airplane controlled to fly to the selected target altitude?",options:["A. The autoflight controls airspeed with the elevators.","B. The autothrottle controls the engine thrust.","C. Both of above."],answer:2},
+{chapterID:"ATA_22_VS",questionID:19,chapter:"ATA 22",q:"19. In which mode, the auto flight function (AFF) will calculate only autopilot (A/P) commands",options:["A. Takeoff","B. Approach","C. Flare"],answer:2},
+{chapterID:"ATA_22_VS",questionID:20,chapter:"ATA 22",q:"20. The A/T arm switches are in the ON position, the autothrottle automatically engages when",options:["A. A/C in flight level change (FLCH) mode","B. A/C in Lateral navigation (LNAV) mode","C. A/C in Takeoff/go-around (TO/GA) mode"],answer:2},
+{chapterID:"ATA_22_VS",questionID:21,chapter:"ATA 22",q:"21. The auto pilot can be engaged with F/D:",options:["A. ON","B. OFF","C. On or OFF"],answer:2},
+{chapterID:"ATA_22_VS",questionID:22,chapter:"ATA 22",q:"22. The auto pilot controls the airplane attitude in:",options:["A. All flight phase.","B. Climb, cruise, decent, approach, autoland.","C. All flight phase except takeoff (flight director only) ."],answer:2},
+{chapterID:"ATA_22_VS",questionID:23,chapter:"ATA 22",q:"23. The auto-flight function (AFF) is a software application in the flight control electronics (FCE):",options:["A. L, C1, R","B. L, C2, R","C. L, C1, C2"],answer:0},
+{chapterID:"ATA_22_VS",questionID:24,chapter:"ATA 22",q:"24. The auto-flight function (AFF) operates",options:["A. On the ground","B. In flight","C. On the ground and in flight"],answer:2},
+{chapterID:"ATA_22_VS",questionID:25,chapter:"ATA 22",q:"25. The autopilot engages in the takeoff mode when:",options:["A. Aircraft on the ground.","B. Flight director is off.","C. Aircraft not on the ground, Flight director is on, Mode selected is takeoff/go around."],answer:2},
+{chapterID:"ATA_22_VS",questionID:26,chapter:"ATA 22",q:"26. The auto-pilot flight director system (AFDS) controls the attitude of the airplane in these phases:",options:["A. Takeoff , Climb , Cruise","B. Descent , Approach, Autoland","C. Go-around,Takeoff, Approach"],answer:1},
+{chapterID:"ATA_22_VS",questionID:27,chapter:"ATA 22",q:"27. The auto-pilot flight director system (AFDS) controls the attitude of the airplane in these phases:",options:["A. all flight phases","B. all flight phases except landing","C. all flight phases except takeoff"],answer:2},
+{chapterID:"ATA_22_VS",questionID:28,chapter:"ATA 22",q:"28. The auto-throttle automatically engages when",options:["A. Autothrottle arm switches are in the ON position and Vertical navigation engage","B. Autothrottle arm switches are in the ON position","C. Autothrottle does’t have automatically engage."],answer:0},
+{chapterID:"ATA_22_VS",questionID:29,chapter:"ATA 22",q:"29. The auto-throttle disconnects automatically when:",options:["A. System failure, Either thrust reverser lever to the reverse idle position, pilots move the thrust levers during landing after the autothrottle starts to retard the throttles to idle.","B. Both engines shut down.","C. All above are corrected."],answer:2},
+{chapterID:"ATA_22_VS",questionID:30,chapter:"ATA 22",q:"30. The auto-throttle manually engage when:",options:["A. Autothrottle arm switches are in the ON position","B. Push the autothrottle mode switch on the mode control panel","C. A/T arm switches are in ON position and A/T mode switch is push"],answer:2},
+{chapterID:"ATA_22_VS",questionID:31,chapter:"ATA 22",q:"31. The backdrive actuators for each axis locate on:",options:["A. Either captain or FO side.","B. Captain side only, torque tubes send the movement to the FO side.","C. FO side only, torque tubes send the movement to the captain side."],answer:2},
+{chapterID:"ATA_22_VS",questionID:32,chapter:"ATA 22",q:"32. The control column Back Drive Actuator (BDA) moves the control column during these conditions:",options:["A. Autopilot is engaged","B. Autopilot sends a pitch command","C. Autopilot is engaged and sends a pitch command."],answer:2},
+{chapterID:"ATA_22_VS",questionID:33,chapter:"ATA 22",q:"33. The control wheel Back Drive Actuator (BDA) moves the control wheel during:",options:["A. The autopilot is engaged.","B. The autopilot sends a roll command.","C. The autopilot is engaged and sends a roll command."],answer:2},
+{chapterID:"ATA_22_VS",questionID:34,chapter:"ATA 22",q:"34. The control wheel Back Drive Actuator (BDA) operates when:",options:["A. during autopilot operation","B. Bank angle protection (BAP) is active.","C. During autopilot operation and bank angle protection (BAP) is active during manual control"],answer:2},
+{chapterID:"ATA_22_VS",questionID:35,chapter:"ATA 22",q:"35. The letter L shows in front of the Flight mode annunciation when",options:["A. only one left autothrottle servomotor operates","B. the left autothrottle servomotor is master control","C. the left autothrottle servomotor is fail"],answer:0},
+{chapterID:"ATA_22_VS",questionID:36,chapter:"ATA 22",q:"36. The mode control panel (MCP) is:",options:["A. The mode control panel (MCP) is the primary pilot interface with the auto pilot function.","B. The mode control panel (MCP) is the secondary pilot interface with the autoflight function.","C. The mode control panel (MCP) is the primary pilot interface with the autoflight function."],answer:2},
+{chapterID:"ATA_22_VS",questionID:37,chapter:"ATA 22",q:"37. The procedures to engage the A/P are:",options:["A. Pushing either of the 2 autopilot engage switches on the MCP.","B. Pushing both autopilotengage switches simultaneously.","C. Both a and b are correct."],answer:0},
+{chapterID:"ATA_22_VS",questionID:38,chapter:"ATA 22",q:"38. The thrust management function is a hosted application in:",options:["A. FCM","B. L CCR","C. L&R CCR"],answer:2},
+{chapterID:"ATA_22_VS",questionID:39,chapter:"ATA 22",q:"39. The thrust management system (TMS) can control engine thrust in:",options:["A. in all phases of flight from takeoff to approach and landing.","B. in some criticalphases of flight.","C. in all phases of flight except takeoff and landing."],answer:0},
+{chapterID:"ATA_22_VS",questionID:40,chapter:"ATA 22",q:"40. The TMF (Thrust Management Function) moves the thrust levers in response to:",options:["A. Pilot commands from the MFK (Multifunction Keypad)","B. Pilot commands from the MCP (Mode Control Panel)","C. Pilot commands from the MFD (Multifunction Display)"],answer:1},
+{chapterID:"ATA_22_VS",questionID:41,chapter:"ATA 22",q:"41. The TMF controls the throttle lever movement in accordance with:",options:["A. Pilot commands from the MCP (Mode Control Panel) only.","B. FMF (Flight Management Function)VNAV (Vertical Navigation) mode requests and speed or thrust targets only.","C. All of above."],answer:2},
+{chapterID:"ATA_22_VS",questionID:42,chapter:"ATA 22",q:"42. There are 2 brushless, 28v dc autothrottle servo motors in the TCM (Throttle Control Module). One moves the left thrust lever. The other moves the right thrust lever?",options:["A. The servo motors are components in the thrust management system","B. The servo motors are line replaceable","C. The servo motors are not line replaceable"],answer:2},
+{chapterID:"ATA_22_VS",questionID:43,chapter:"ATA 22",q:"43. To test the TMF - Autothrottle Servo Loop, which ground test you should do",options:["A. SYSTEM TEST","B. LRU REPLACEMENT TEST","C. OPERATIONAL TEST"],answer:0},
+{chapterID:"ATA_22_VS",questionID:44,chapter:"ATA 22",q:"44. What are purposes the Auto-pilot Flight Director System (AFDS)?",options:["A. Automatically control the altitude of the A/C; Supply commands to move the thrust levers","B. Automatically control the attitude of the A/C; Supply indications and commands","C. Automatically control engine thrust in all phases of flight from takeoff to approach and landing"],answer:1},
+{chapterID:"ATA_22_VS",questionID:45,chapter:"ATA 22",q:"45. What does Flight director indications show on the HUD?",options:["A. Split cue","B. Integrated cue.","C. Circle in circle"],answer:2},
+{chapterID:"ATA_22_VS",questionID:46,chapter:"ATA 22",q:"46. What factor does the Auto-pilot Flight Director System (AFDS) controls?",options:["A. The attitude","B. The altitude","C. The airspeed"],answer:0},
+{chapterID:"ATA_22_VS",questionID:47,chapter:"ATA 22",q:"47. What happens if you push an auto-pilot disconnect switch the second time?",options:["A. Autopilot disconnected.","B. Visual and aural alerts to come on.","C. All the alerts are cancelled."],answer:2},
+{chapterID:"ATA_22_VS",questionID:48,chapter:"ATA 22",q:"48. What is happen at second push of A/T disconnect switch?",options:["A. Disconnects A/T","B. Makes a caution alert","C. cancels the alert"],answer:2},
+{chapterID:"ATA_22_VS",questionID:49,chapter:"ATA 22",q:"49. What is the funcion of AFDS?",options:["A. Controls the attitude of the airplane only.","B. Supplies indications and flight director commands so the flight crew can manually control the attitude of the airplane only.","C. Controls the attitude of the airplane and Supplies indications and flight director commands so the flight crew can manually control the attitude of the airplane."],answer:2},
+{chapterID:"ATA_22_VS",questionID:50,chapter:"ATA 22",q:"50. What is the procedure to disengage the A/P?",options:["A. Push the A/P disconnect switch on the wheel.","B. Manually override the autopilot commands to the flight controls.","C. Both a and b are correct."],answer:2},
+{chapterID:"ATA_22_VS",questionID:51,chapter:"ATA 22",q:"51. What is the VNAV mode",options:["A. A mix of throttle and elevator commands","B. A mix of throttle and rudder commands","C. A mix of stabilizer and elevator commands"],answer:0},
+{chapterID:"ATA_22_VS",questionID:52,chapter:"ATA 22",q:"52. What phase are these Auto Flight Function (AFF) roll modes available?",options:["A. during climb, cruise and descent.","B. during climb, cruise, descent and landing","C. during cruise and descent."],answer:0},
+{chapterID:"ATA_22_VS",questionID:53,chapter:"ATA 22",q:"53. When does the auto-throttle disconnects automatically?",options:["A. Pilots move the thrust levers during landing after the autothrottle starts to retard the throttles to idle","B. Either engine shutdown","C. Both A/T ARM switches set to ARM"],answer:0},
+{chapterID:"ATA_22_VS",questionID:54,chapter:"ATA 22",q:"54. When does the control column Back Drive Actuator (BDA) move the control column?",options:["A. Autopilot is engaged and Autopilot sends a pitch command.","B. Autopilot is engaged , Autopilot sends a yaw command and during cruise","C. Autopilot is engaged"],answer:0},
+{chapterID:"ATA_22_VS",questionID:55,chapter:"ATA 22",q:"55. When does the MCP slave lane become master lane?",options:["A. When the master slave fails.","B. Everytime the autothrottle re-engages or disengages.","C. All of above."],answer:0},
+{chapterID:"ATA_22_VS",questionID:56,chapter:"ATA 22",q:"56. When does the rudder pedal Back Drive Actuator (BDA) move the rudder pedals?",options:["A. Autopilot is engaged , Autopilot sends a yaw command and Airplane is on approach and below 1500 feet radio altitude","B. Autopilot is engaged , Autopilot sends a yaw command and Airplane is on approach","C. Autopilot is engaged , Autopilot sends a yaw command and during cruise"],answer:0},
+{chapterID:"ATA_22_VS",questionID:57,chapter:"ATA 22",q:"57. When does the slave lane on mode control panel (MCP) become the master lane?",options:["A. Every time the autopilot disengages and re-engages","B. MCP power on","C. Not change"],answer:0},
+{chapterID:"ATA_22_VS",questionID:58,chapter:"ATA 22",q:"58. When does the VNAV mode transfer from armed to active?",options:["A. During takeoff and there is an active flight plan, Radio altitude is above 400 feet","B. There is an active flight plan, Radio altitude is above 400 feet","C. During takeoff and there is an active flight plan, Radio altitude is above 50 feet"],answer:1},
+{chapterID:"ATA_22_VS",questionID:59,chapter:"ATA 22",q:"59. When is the rudder pedal BDA not engaged?",options:["A. On approach","B. During cruise","C. On ground"],answer:1},
+{chapterID:"ATA_22_VS",questionID:60,chapter:"ATA 22",q:"60. When the airplane is on approach the localizer (LOC) mode will",options:["A. sends vertical descent flight path guidance commands","B. sends lateral guidance commands","C. reduce the engine thrust"],answer:1},
+{chapterID:"ATA_22_VS",questionID:61,chapter:"ATA 22",q:"61. When the autothrottle disconnects, these are the visual and aural alerts:",options:["A. Master caution light and aural alert.","B. EICAS message, master caution light and aural alert.","C. EICAS message, master warning light and aural alert."],answer:1},
+{chapterID:"ATA_22_VS",questionID:62,chapter:"ATA 22",q:"62. When the autothrottles engage in the VNAV (Vertical Navigation) mode, the FMF (Flight Management Function) and the TMF (Thrust Management Function) will:",options:["A. FMF and TMF will work together","B. FMF will work as master and TMF is slaver","C. FMF will work as primary and TMF is standby"],answer:0},
+{chapterID:"ATA_22_VS",questionID:63,chapter:"ATA 22",q:"63. When turn on the flight director by the capt F/D switch, the F/D Guidance show on",options:["A. the onside PFD","B. Both PFD and ND","C. Both PFD"],answer:0},
+{chapterID:"ATA_22_VS",questionID:64,chapter:"ATA 22",q:"64. When VNAV is engaged, how can pilots manually set the target speed or altitude data on MCP?",options:["A. Turn the related selector switch on MCP then pull it","B. Turn the related selector switch on MCP then push it.","C. Push the related selector switch on MCP then turn it."],answer:2},
+{chapterID:"ATA_22_VS",questionID:65,chapter:"ATA 22",q:"65. Where are the control wheel, control column, and rudder pedal backdrive actuators?",options:["A. under the flight deck floor on the first officer side.","B. under the flight deck floor on the captain side.","C. under the flight deck floor on both captain side and first officer side."],answer:0},
+{chapterID:"ATA_22_VS",questionID:66,chapter:"ATA 22",q:"66. Where do the ATC uplink data request data shows",options:["A. in the EICAS","B. in the right lower of ND","C. in the AUX area of the PFD"],answer:2},
+{chapterID:"ATA_22_VS",questionID:67,chapter:"ATA 22",q:"67. Where do the back drive actuators (BDA) receive the back drive servo drive commands",options:["A. From four FCE","B. From L FCE, RFCE and C1 FCE","C. From only C2 FCE"],answer:2},
+{chapterID:"ATA_22_VS",questionID:68,chapter:"ATA 22",q:"68. Where do you see the auto-throttle mode and Autopilot Flight Director System mode?",options:["A. On the HUDs (Head Up Display).","B. ON the FMA (Flight Mode Annunciator) at the top of PFD.","C. ON the FMA (Flight Mode Annunciator) at the top of ND."],answer:1},
+{chapterID:"ATA_22_VS",questionID:69,chapter:"ATA 22",q:"69. Where is the ATC request data show?",options:["A. COM page","B. PFD Display","C. AUX area of the PFD"],answer:2},
+{chapterID:"ATA_22_VS",questionID:70,chapter:"ATA 22",q:"70. Where is the autopilot disconnect logic?",options:["A. in FCE","B. in CCR","C. in ACE"],answer:0},
+{chapterID:"ATA_22_VS",questionID:71,chapter:"ATA 22",q:"71. Where is the TMF (Thrust Management Function) software?",options:["A. In the GPM (General Processing Module ) of the CCR cabinet","B. In the FCM (Flight Control Module) of the FCE (Flight Control Electronics)","C. In the CSM (Controller Server Module) of the CCS (Common Core System)"],answer:0},
+{chapterID:"ATA_22_VS",questionID:72,chapter:"ATA 22",q:"72. Which component normally tunes the ILS frequency and sets the ILS course in approach mode?",options:["A. AFF (Autoflight Function )","B. FMF (Flight management Function)","C. TMF (Thrust management Function)"],answer:1},
+{chapterID:"ATA_22_VS",questionID:73,chapter:"ATA 22",q:"73. Which FCE does not have FCM?",options:["A. C1 FCE","B. C2 FCE","C. R FCE"],answer:1},
+{chapterID:"ATA_22_VS",questionID:74,chapter:"ATA 22",q:"74. Which source supplies 28VDC to 3 axis BDAs (Back drive Actuator)?",options:["A. Captain instrument bus.","B. First officer instrument bus.","C. Back-up bus."],answer:1},
+{chapterID:"ATA_22_VS",questionID:75,chapter:"ATA 22",q:"75. You can engage the autopilot on the ground with:",options:["A. the flaps fully retracted and ground speed more than 80 knots.","B. the flaps fully retracted and ground speed less than 80 knots.","C. the flap fully extended and ground speed more than 80 knots."],answer:1},
+{chapterID:"ATA_22_VS",questionID:76,chapter:"ATA 22",q:"76. How many modes show on the Auto throttle mode",options:["A. 5","B. 4","C. 7","D. 9"],answer:0},
+{chapterID:"ATA_22_VS",questionID:77,chapter:"ATA 22",q:"77. How many modes show on the roll mode",options:["A. 5","B. 6","C. 7","D. 9"],answer:0},
+{chapterID:"ATA_22_VS",questionID:78,chapter:"ATA 22",q:"78. If the engage removal signal is true, the AFDS (Autopilot Flight Director System):",options:["A. Removes the engage requests to the PFCF (Primary Flight Control Function).","B. Disengages all backdrive actuators.","C. Sends a disengage warning to caution and warning system.","D. All of above"],answer:3},
+{chapterID:"ATA_22_VS",questionID:79,chapter:"ATA 22",q:"79. If VNAV mode engaged. Which modes disappeared?",options:["A. FLCH or APP","B. LNAV or LOC","C. APP or LNAV","D. HDG or TRK"],answer:0},
+{chapterID:"ATA_22_VS",questionID:80,chapter:"ATA 22",q:"80. When the FMA show SPD mode. What does this SPD mode mean?",options:["A. The autothrottle sets the thrust to hold the target airspeed","B. The autothrottle moves the thrust levers aft to the idle position","C. The autothrottle sets the thrust to hold the target altitude","D. The autothrottle sets the thrust to hold the target vertical speed"],answer:0},
+{chapterID:"ATA_22_VS",questionID:81,chapter:"ATA 22",q:"81. Which does TMF get this data these selections on the CDU thrust limit pages?",options:["A. Selected thrust limit or Assumed temperature","B. Assumed temperature","C. Selected thrust limit","D. Selected thrust limit and outside temperature"],answer:0},
+
+{chapterID:"ATA_23_VS",questionID:1,chapter:"ATA 23",q:"1. Can we select more than one receiver switch and transmit switch on ACP (Audio Control Panel) at the same time?",options:["A. Yes we can.","B. We can only select more than one transmit switch at the same time.","C. We can only select more than one receiver switch at the same time."],answer:2},
+{chapterID:"ATA_23_VS",questionID:2,chapter:"ATA 23",q:"2. During transmit, the active coupler uses the cross-talk bus to sends a signal to?",options:["A. Make the other system also transmitting or receiving","B. Prevent the other system from only transmitting","C. Prevent the other system from transmitting or receiving"],answer:2},
+{chapterID:"ATA_23_VS",questionID:3,chapter:"ATA 23",q:"3. For towing operations, which ACP connect directly to P40 panel?",options:["A. Left ACP","B. Right ACP","C. Center ACP"],answer:0},
+{chapterID:"ATA_23_VS",questionID:4,chapter:"ATA 23",q:"4. How do the ACP controls the speaker?",options:["A. The captain ACP controls the captain speaker","B. The captain ACP controls both speakers and F/O ACP is backup","C. The center ACP controls both speakers"],answer:0},
+{chapterID:"ATA_23_VS",questionID:5,chapter:"ATA 23",q:"5. How do the flight crew use the ACP (Audio Control Panel) and the TCP (Tuning Control Panel) to control the HF (High Frequency) communication system?",options:["A. Using TCP to select the HF (High Frequency) communication system and ACP to tune the HF radios.","B. Using ACP to select the HF (High Frequency) communication system and TCP to tune the HF radios.","C. Using TCP to select the HF (High Frequency) communication system and ACP to select the mode of operation."],answer:1},
+{chapterID:"ATA_23_VS",questionID:6,chapter:"ATA 23",q:"6. How many channels does the SATCOM has?",options:["A. 2 channels: 01 for data and 01 for voice messages","B. 3 channels: 01 for data and 02 for voice messages","C. 4 channels: 01 for data and 03 for voice messages"],answer:1},
+{chapterID:"ATA_23_VS",questionID:7,chapter:"ATA 23",q:"7. How many component does the DMCF has?",options:["A. 0.","B. 1.","C. 2."],answer:0},
+{chapterID:"ATA_23_VS",questionID:8,chapter:"ATA 23",q:"8. How many high frequency (HF) antenna are there on aiplane?",options:["A. 1","B. 2","C. 3"],answer:0},
+{chapterID:"ATA_23_VS",questionID:9,chapter:"ATA 23",q:"9. How many signal does ELT transmit?",options:["A. 2","B. 3","C. 4"],answer:1},
+{chapterID:"ATA_23_VS",questionID:10,chapter:"ATA 23",q:"10. How many static dischagers on the B787-9:",options:["A. 50","B. 60","C. 54"],answer:2},
+{chapterID:"ATA_23_VS",questionID:11,chapter:"ATA 23",q:"11. How many way to call to ground from F/D by ground crew call system?",options:["A. 1","B. 2","C. 3"],answer:1},
+{chapterID:"ATA_23_VS",questionID:12,chapter:"ATA 23",q:"12. How to connect service interphone jacks between P40 and P57?",options:["A. Set service interphone switch on P5 to ON","B. Set service interphone switch on P5 to OFF","C. Nothing to do."],answer:2},
+{chapterID:"ATA_23_VS",questionID:13,chapter:"ATA 23",q:"13. How to set HF system to DATA mode?",options:["A. Set on the Multi-Function Display (MFD) COMM display","B. Set on the TCP","C. Use standby frequency list"],answer:0},
+{chapterID:"ATA_23_VS",questionID:14,chapter:"ATA 23",q:"14. How to test the HF transceiver?",options:["A. Use test switch on the HF transceiver","B. Use ground test on CMCF","C. Use tool set"],answer:1},
+{chapterID:"ATA_23_VS",questionID:15,chapter:"ATA 23",q:"15. Maintenance personnel use the flight interphone headset connection jack to communicate with the flight deck through?",options:["A. P5 panel","B. P40 panel","C. P8 panel"],answer:1},
+{chapterID:"ATA_23_VS",questionID:16,chapter:"ATA 23",q:"16. Purpose of the service interphone system?",options:["A. Let’s the ground crew talk with each other","B. Let’s the ground crew talk with each other and to the flight crew.","C. Let’s the ground crew talk to the flight crew."],answer:1},
+{chapterID:"ATA_23_VS",questionID:17,chapter:"ATA 23",q:"17. The Audio Gateway Unit (AGU) changes:",options:["A. The analog audio to digital ONLY","B. The analog audio to digital and digital audio to analog","C. The digital audio to analog ONLY"],answer:1},
+{chapterID:"ATA_23_VS",questionID:18,chapter:"ATA 23",q:"18. The captain ACP has a direct interface with a jack on the P40 panel for?",options:["A. Towing operations","B. Engine run- up","C. Refueling."],answer:0},
+{chapterID:"ATA_23_VS",questionID:19,chapter:"ATA 23",q:"19. The common data network (CDN) fails. What do you use to tune the left VHF radio?",options:["A. Left TCP, the left TCP has direct connection with the left VHF transceiver","B. Use ACP selector switch on P5","C. Right TCP, the left TCP has direct connection with the Right VHF transceiver"],answer:0},
+{chapterID:"ATA_23_VS",questionID:20,chapter:"ATA 23",q:"20. The communications system includes these systems:",options:["A. Flight interphone, service interphone, SELCAL, VHF, HF, SATCOM, GRD crew call function","B. ELT, DCMF, flight interphone, service interphone, SELCAL, VHF, HF, SATCOM, GRD crew call function","C. SELCAL, VHF, HF, SATCOM, GRD crew call function"],answer:1},
+{chapterID:"ATA_23_VS",questionID:21,chapter:"ATA 23",q:"21. The communications systems provide:",options:["A. The voice data only.","B. The communications data only.","C. The voice and data communications."],answer:2},
+{chapterID:"ATA_23_VS",questionID:22,chapter:"ATA 23",q:"22. The data format input to the VHF radios is:",options:["A. ARINC 429 low speed","B. ARINC 629 low speed","C. ARINC 429 high speed"],answer:0},
+{chapterID:"ATA_23_VS",questionID:23,chapter:"ATA 23",q:"23. The ELT airplane identification module (AIM) stores airplane specific data. How does the airplane identification data is set?",options:["A. On a 24-bit switch module installed near the ELT","B. Get signal from 24-bit ICAO address of the Airplane","C. By software in the DCMF"],answer:0},
+{chapterID:"ATA_23_VS",questionID:24,chapter:"ATA 23",q:"24. The ELT antenna is:",options:["A. On the top centerline of the fuselage at fuselage station 1733","B. On the bottom centerline of the fuselage at fuselage station 1733","C. On the near centerline of the fuselage at fuselage station 1733"],answer:0},
+{chapterID:"ATA_23_VS",questionID:25,chapter:"ATA 23",q:"25. The ELT usually gets power from:",options:["A. Hot bat bus","B. Capt instrument bus","C. Internal battery"],answer:2},
+{chapterID:"ATA_23_VS",questionID:26,chapter:"ATA 23",q:"26. The flight interphone system has these outputs:",options:["A. The COMM/warning speakers, Jack modules and Digital signal to CDN.","B. The Jack modules and Digital signal to CDN.","C. The COMM/warning speakers, and Digital signal to CDN."],answer:0},
+{chapterID:"ATA_23_VS",questionID:27,chapter:"ATA 23",q:"27. The ground crew call system and horn are disabled when:",options:["A. A/C on ground","B. A/C in flight","C. A/C on ground and touch down."],answer:1},
+{chapterID:"ATA_23_VS",questionID:28,chapter:"ATA 23",q:"28. The ground crew call system has interface with:",options:["A. The ACP and CSSC software function.","B. The ACP.","C. The CSSC software function"],answer:0},
+{chapterID:"ATA_23_VS",questionID:29,chapter:"ATA 23",q:"29. The HF coupler:",options:["A. Tunes the HF transceiver to the selected frequency.","B. Makes sure that the HF transmitters do not transmit and receive at the same time.","C. Can save recently tuned frequencies and quickly tune to them."],answer:2},
+{chapterID:"ATA_23_VS",questionID:30,chapter:"ATA 23",q:"30. The interphone jacks in these locations?",options:["A. P40 panel ONLY","B. P57 panel ONLY","C. P40 panel and P57 panel."],answer:2},
+{chapterID:"ATA_23_VS",questionID:31,chapter:"ATA 23",q:"31. The L VHF radio can be used only for?",options:["A. Data transmission only","B. Voice communication only","C. Voice communication and data transmission"],answer:1},
+{chapterID:"ATA_23_VS",questionID:32,chapter:"ATA 23",q:"32. The location of the HF antenna B787-9 is:",options:["A. On the leading edge of the vertical stabilizer","B. A wire type antenna above the HF couplers in the vertical fin fairing","C. On the upper fuselage under the vertical fin fairing"],answer:1},
+{chapterID:"ATA_23_VS",questionID:33,chapter:"ATA 23",q:"33. The location of the HF couplers B787-9 are:",options:["A. On the upper fuselage under the vertical fin fairing","B. In the vertical stabilizer, below the lower edge of the HF antenna","C. On the leading edge of vertical stabilizer."],answer:0},
+{chapterID:"ATA_23_VS",questionID:34,chapter:"ATA 23",q:"34. The purpose of the static dischargers are:",options:["A. Decreasing the static electricity from the airplane surfaces and the interference with radio receivers and other electrical components","B. Decreasing the interference with radio receivers and other electrical components","C. Increasing the interference with radio receivers and other electrical components"],answer:0},
+{chapterID:"ATA_23_VS",questionID:35,chapter:"ATA 23",q:"35. The SELCAL system alerts of incoming communications even when?",options:["A. The airplane transceiver is INOP","B. The airplane transceiver is muted","C. The airplane transceiver receive no signal"],answer:1},
+{chapterID:"ATA_23_VS",questionID:36,chapter:"ATA 23",q:"36. The service interphone connection between the jack on the P40 panel and the jack on the P57 panel does not operate. What could be the problem?",options:["A. An Audio Gateway Unit (AGU) is defective.","B. The service interphone switch in the flight deck is OFF.","C. The service interphone switch in the flight deck is ON."],answer:0},
+{chapterID:"ATA_23_VS",questionID:37,chapter:"ATA 23",q:"37. The service interphone switch on the P5 panel use to",options:["A. Turn off the flight interphone system","B. Connect the ATC center on ground to the flight interphone system on Aircraft","C. Connect the service interphone system to the flight interphone system"],answer:2},
+{chapterID:"ATA_23_VS",questionID:38,chapter:"ATA 23",q:"38. The VHF aeronautical communication band is between:",options:["A. 116.00 MHz and 134.975 MHz.","B. 118.00 MHz and 134.975 MHz.","C. 118.00 MHz and 136.975 MHz."],answer:2},
+{chapterID:"ATA_23_VS",questionID:39,chapter:"ATA 23",q:"39. To listen to only L VHF audio, push button?",options:["A. Push the volume control switch","B. Push the speaker switch","C. Push the transmitter select switch"],answer:0},
+{chapterID:"ATA_23_VS",questionID:40,chapter:"ATA 23",q:"40. To make sure that the 24-bit Aircraft ID is correct if you changed the switch positions of the (ELT) programmable switch module?",options:["A. Do the Emergency Locator Transmitter - Functional Test","B. Do the Emergency Locator Transmitter - System Test","C. Do the Emergency Locator Transmitter - Operational Test"],answer:0},
+{chapterID:"ATA_23_VS",questionID:41,chapter:"ATA 23",q:"41. What are the location of VSS (Video Surveillance System) cameras?",options:["A. 02 above the flight deck entry door, 01 adjacent to door 1 left and 01 adjacent to door 1 right.","B. 01 above the flight deck entry door, 01 adjacent to door 1 left and 01 adjacent to door 1 right.","C. 01 above the flight deck entry door, 01 adjacent to door 1 left, 01 adjacent to door 1 right and 01 adjacent to AFT attendant seats."],answer:1},
+{chapterID:"ATA_23_VS",questionID:42,chapter:"ATA 23",q:"42. What causes an EICAS message to show:",options:["A. The a push-to-talk (PTT) signal for more than 20 seconds.","B. The a push-to-talk (PTT) signal for more than 15 seconds.","C. The a push-to-talk (PTT) signal for more than 30 seconds."],answer:2},
+{chapterID:"ATA_23_VS",questionID:43,chapter:"ATA 23",q:"43. What device set airplane specific data and supplies it to the emergency locator transmitter?",options:["A. The ELT airplane identification module.","B. 24-bit switch module.","C. Nothing."],answer:1},
+{chapterID:"ATA_23_VS",questionID:44,chapter:"ATA 23",q:"44. What does signal cause the coupler of the selected HF system to tune?",options:["A. An HF push-to-talk","B. Automatic tune when set frequency in the TCP","C. Get signal from the transceiver"],answer:0},
+{chapterID:"ATA_23_VS",questionID:45,chapter:"ATA 23",q:"45. What does the static dischage use for?",options:["A. Prevent lightning strikes for airplane","B. Decrease the quantity of static electricity from airplane surfaces","C. Decrease the electrical interference for flight control system cables"],answer:1},
+{chapterID:"ATA_23_VS",questionID:46,chapter:"ATA 23",q:"46. What does the very high frequency (VHF) communication system is used for?",options:["A. Voice and data communication over line-of-sight distances","B. Long range voice and data communications","C. Worldwide voice and data communication"],answer:0},
+{chapterID:"ATA_23_VS",questionID:47,chapter:"ATA 23",q:"47. What is the function of VHF (Very High Frequency) communication transceiver?",options:["A. Changing RF (Radio Frequency) signals to audio and datalink signals during receive operations, and changing datalink and audio signals to RF (Radio Frequency) signals during transmit operations.","B. Changing RF (Radio Frequency) signals to audio and datalink signals during transmit operations, and changing datalink and audio signals to RF (Radio Frequency) signals during receive operations.","C. Receiving and transmitting RF (Radio Frequency) signals in the VHF (Very High Frequency) frequency range."],answer:0},
+{chapterID:"ATA_23_VS",questionID:48,chapter:"ATA 23",q:"48. What kind of video signals the SCIU (Surveillance Camera Interface Unit) send to the EFB (Electronic Flight Bag) system?",options:["A. Analog signals","B. Analog for video and Digital for voice","C. Digital data"],answer:2},
+{chapterID:"ATA_23_VS",questionID:49,chapter:"ATA 23",q:"49. What provides the data link functions ?",options:["A. The Data Communication Management Function (DCMF)","B. SATCOM","C. SATCOM and DCMF"],answer:0},
+{chapterID:"ATA_23_VS",questionID:50,chapter:"ATA 23",q:"50. When and how does the ground crew call horn come on?",options:["A. Call from the flight deck in 3 seconds, continuously when ERS is on battery power, 1 Hz interval when there is an APU fire, continuously when low flow detected in FWD or AFT equipment cooling system.","B. Call from the flight deck in 3 seconds, continuously when ERS is on battery power, continuously when there is an APU fire, continuously when low flow detected in FWD or AFT equipment cooling system.","C. Call from the flight deck in 3 seconds, continuously when ERS is on battery power, continuously when low flow detected in FWD or AFT equipment cooling system."],answer:0},
+{chapterID:"ATA_23_VS",questionID:51,chapter:"ATA 23",q:"51. When does the ELT system automatically sends emergency signals?",options:["A. When it senses a large change in the airplane velocity","B. When set the switch on the flight deck to ARMED position","C. When ELT is separate from airplane"],answer:0},
+{chapterID:"ATA_23_VS",questionID:52,chapter:"ATA 23",q:"52. When does the ground crew call horn operates continuous with 1Hz frequency?",options:["A. Ground crew call from the flight deck","B. Equipment cooling failure","C. APU fire"],answer:2},
+{chapterID:"ATA_23_VS",questionID:53,chapter:"ATA 23",q:"53. When is the HF communication not allowed to transmit?",options:["A. Personnel are on the surface of the airplane.","B. During refueling or defueling.","C. All above are corrected."],answer:2},
+{chapterID:"ATA_23_VS",questionID:54,chapter:"ATA 23",q:"54. When service interphone system is connected to flight interphone system, how do the AGU (Audio Gateway Unit) and ACP (Audio Control Panel) send the audio signal?",options:["A. The AGUs decode the flight interphone audio and send it to the service interphone jacks whereas The ACPs decode the service interphone audio and send it to the selected flight interphone headsets and comm/warning speakers.","B. AGUs process all the audio signals and send to ACPs which send them to interphone jacks, flight interphone headsets and comm/warning speakers.","C. The ACPs decode the flight interphone audio and send it to the service interphone jacks whereas the AGUs decode the service interphone audio and send it to the selected flight interphone headsets and comm/warning speakers."],answer:0},
+{chapterID:"ATA_23_VS",questionID:55,chapter:"ATA 23",q:"55. Where is the HF antenna?",options:["A. In upper fuselage","B. In the vertical fin fairing","C. Is part of the leading edge of the vertical fin"],answer:1},
+{chapterID:"ATA_23_VS",questionID:56,chapter:"ATA 23",q:"56. Where is the SELCAL decoder software stored?",options:["A. In the CCR","B. In the Audio Gateway Units","C. No software"],answer:1},
+{chapterID:"ATA_23_VS",questionID:57,chapter:"ATA 23",q:"57. Where is The SRT (Satellite Receiver Transmitter) located?",options:["A. In the FWD equipment center","B. In the AFT equipment center","C. In the crown area"],answer:1},
+{chapterID:"ATA_23_VS",questionID:58,chapter:"ATA 23",q:"58. Which audio control panel has a direct analog interface with the P40 panel?",options:["A. Capt ACP","B. F/O ACP","C. First Obsever ACP"],answer:0},
+{chapterID:"ATA_23_VS",questionID:59,chapter:"ATA 23",q:"59. Which component is contained in the Data Communication Management Function?",options:["A. The Audio Gateway Units (AGU)","B. HF /VHF transceivers","C. There are no components for DCMF"],answer:2},
+{chapterID:"ATA_23_VS",questionID:60,chapter:"ATA 23",q:"60. Which components do the SELCAL (Selective Calling) function?",options:["A. SELCAL Decoded Unit","B. AGU (Audio Gateway Unit)s","C. ACP (Audio Control Panel)"],answer:1},
+{chapterID:"ATA_23_VS",questionID:61,chapter:"ATA 23",q:"61. Which is components lets the flight crew speak on the flight interphone system?",options:["A. Hand mic, Oxygen mask and Headsets","B. Handset, Hand mic, Oxygen mask and Headsets","C. Hand mic and Headset"],answer:0},
+{chapterID:"ATA_23_VS",questionID:62,chapter:"ATA 23",q:"62. Which is panel that have service interphone jack?",options:["A. Refuel panel","B. P57 panel","C. P49 panel"],answer:1},
+{chapterID:"ATA_23_VS",questionID:63,chapter:"ATA 23",q:"63. You are in the flight deck using the flight interphone system. Another mechanic has a headset connected to the service interphone jack on the P40 panel. To talk to this mechanic, you put the SERV INTPH switch to:",options:["A. OFF.","B. ON.","C. Neutral."],answer:1},
+{chapterID:"ATA_23_VS",questionID:64,chapter:"ATA 23",q:"64. You are in the flight deck. To call the ground crew, the first step is to:",options:["A. Push the CAB button on a tuning control panel (TCP).","B. Push the COMM button on the EFIS/DISP panel.","C. Push the FLT button on a TCP."],answer:0},
+{chapterID:"ATA_23_VS",questionID:65,chapter:"ATA 23",q:"65. You use the tuning control panel (TCP) to control the:",options:["A. VHF radios.","B. VOR.","C. Data Communication Management Function (DCMF)"],answer:0},
+
+{chapterID:"ATA_24_VS",questionID:1,chapter:"ATA 24",q:"1. A fully charged main battery is when",options:["A. The DC-V value is 28 or more and DC-A value is more than 5 and discharging (DIS)","B. Main battery is charging for 90 minutes and more","C. The DC-V value is 31 or more and DC-A value is less than 5 and charging (CHG)"],answer:2},
+{chapterID:"ATA_24_VS",questionID:2,chapter:"ATA 24",q:"2. A function of the CRN (Current Return Network) is:",options:["A. Increases EME (Electromagnet Energy) and HIRF (High Intensity Radiation Frequency) effects","B. Supplies a return path for ac and dc fault currents from the loads to the sources","C. Lightning protection for Mail landing gear and Main landing gear Door"],answer:1},
+{chapterID:"ATA_24_VS",questionID:3,chapter:"ATA 24",q:"3. AFTer arrival, you found the main battery has event, you will:",options:["A. Replace the new main battery, battery charger and the main battery enclosure burst disk indicator.","B. Reset the event battery.","C. Remove the main battery, main battery heat shield, main battery enclosure, main battery insulation blanket, main battery charger, main battery enclosure burst disk indicator and vent tube assembly for inspect and replace as required."],answer:2},
+{chapterID:"ATA_24_VS",questionID:4,chapter:"ATA 24",q:"4. How are the CMSCs (Common Motor Starter Controller) and ATRUs (Auto Transformer Rectifier Unit) cooled?",options:["A. The PECS (Power Electronics Cooling System) supplies cooling fluid to cool the CMSCs and the ATRU.","B. The air conditioning system processes to make cool air to cool the CMSCs and the ATRUs.","C. The 2 forward EE cooling supply fans move air to cool the CMSCs and the ATRUs."],answer:0},
+{chapterID:"ATA_24_VS",questionID:5,chapter:"ATA 24",q:"5. How do the common motor start controllers (CMSCs) cool?",options:["A. The CMSCs are cooled by air","B. The CMSCs are cooled by oil","C. The CMSCs are cooled by liquid"],answer:2},
+{chapterID:"ATA_24_VS",questionID:6,chapter:"ATA 24",q:"6. How is the maximum amount of power a forward external power connector can use",options:["A. 90KVA","B. 120KVA","C. 180KVA"],answer:0},
+{chapterID:"ATA_24_VS",questionID:7,chapter:"ATA 24",q:"7. How many External POWER source on B787",options:["A. 2External POWER source: 1 forward and 1 AFT","B. 3External POWER source: Left, Right and Center","C. 3External POWER source: 2 forward and 1 AFT"],answer:2},
+{chapterID:"ATA_24_VS",questionID:8,chapter:"ATA 24",q:"8. How many main 115v ac bus are there on Electrical System",options:["A. There are 04 L1/l2 115v ac bus and R1/R2 115v ac bus","B. There are 03 L 115v ac bus , R 115v ac bus and C 115v ac bus","C. There are 02 L 115v ac bus and R 115v ac bus"],answer:2},
+{chapterID:"ATA_24_VS",questionID:9,chapter:"ATA 24",q:"9. How many modules are there in each RPDU (Remote Power Distribution Unit)?",options:["A. There are 02 microprocessor modules for control, 03 AC modules and 03 DC modules.","B. There are 02 microprocessor modules for control, 16 AC modules and DC modules.","C. There are 02 microprocessor modules for control, 01 to 06 AC modules and DC modules."],answer:2},
+{chapterID:"ATA_24_VS",questionID:10,chapter:"ATA 24",q:"10. How many oil heat exchangers do the VFSGs (Variable Frequency Starter Generator) have?",options:["A. For one engine, 02 VFSGs have 02 different AOHEs (Air/Oil Heat Exchanger) and a FOHE (Fuel/Oil Heat Exchanger).","B. For one engine, 02 VFSGs have 02 different AOHEs (Air/Oil Heat Exchanger) and 02 FOHEs (Fuel/Oil Heat Exchanger).","C. For one engine, each VFSG has a different AOHE (Air/Oil Heat Exchanger) and a FOHE (Fuel/Oil Heat Exchanger)."],answer:0},
+{chapterID:"ATA_24_VS",questionID:11,chapter:"ATA 24",q:"11. How many PMG (Permanent Magnet Generator) inside VFSG?",options:["A. 2","B. 5","C. 3"],answer:2},
+{chapterID:"ATA_24_VS",questionID:12,chapter:"ATA 24",q:"12. How many the gateway RPDU processor modules are there on AC",options:["A. Two","B. Three","C. Four"],answer:2},
+{chapterID:"ATA_24_VS",questionID:13,chapter:"ATA 24",q:"13. How many the secondary power distribution units are there on AC",options:["A. One","B. Two","C. Three"],answer:1},
+{chapterID:"ATA_24_VS",questionID:14,chapter:"ATA 24",q:"14. How many types does the electric load control units (ELCU) have",options:["A. Three: ELCU C (communication) - ELCU P (protection) - ELCU CTR (control)","B. Two: ELCU C (communication) - ELCU P (protection)","C. One: ELCU P (protection)"],answer:1},
+{chapterID:"ATA_24_VS",questionID:15,chapter:"ATA 24",q:"15. How to do a software installation in the left bus power control unit (L BPCU) in P300",options:["A. By forward external power energized","B. By APU power energized","C. By Left Engine power energized"],answer:1},
+{chapterID:"ATA_24_VS",questionID:16,chapter:"ATA 24",q:"16. How to start the engine with external power sources",options:["A. Use One external power source","B. Use One forward and one AFT power source","C. Use 2 forward external power sources"],answer:2},
+{chapterID:"ATA_24_VS",questionID:17,chapter:"ATA 24",q:"17. If an engine starts, some ground handling loads do not receive power because:",options:["A. Some ground handling loads are not designed to receive variable frequency power","B. Some ground activities do not occur when an engine is running","C. A and B are correct"],answer:2},
+{chapterID:"ATA_24_VS",questionID:18,chapter:"ATA 24",q:"18. If external power is connected to the left or right forward receptacle, when does BPCU (Bus Power Control Units) close the forward EPC (external power contactor)?",options:["A. When the power quality monitored by BPCU is good.","B. When left or right FWD EXT PWR switch is pushed.","C. When the power quality monitored by L2 GCU is good."],answer:0},
+{chapterID:"ATA_24_VS",questionID:19,chapter:"ATA 24",q:"19. If the OFF light in the APU GEN L switches shows, what does it indicate?",options:["A. The L APU generator control unit (GCU) is fail","B. The L ASG is fail","C. The L ASG is not supplying power to the airplane"],answer:2},
+{chapterID:"ATA_24_VS",questionID:20,chapter:"ATA 24",q:"20. If the parking brake is set and you disconnect or remove the main battery, you can:",options:["A. Not release the parking brake.","B. Release the parking brake.","C. Release with APU Battery available."],answer:0},
+{chapterID:"ATA_24_VS",questionID:21,chapter:"ATA 24",q:"21. If the ram air turbine (RAT) is the only source of 235v ac, which TRUs will get power",options:["A. L TRU","B. R TRU","C. C1 TRU"],answer:2},
+{chapterID:"ATA_24_VS",questionID:22,chapter:"ATA 24",q:"22. If the VFSG is disconnected during an airplane operation?",options:["A. The VFSG must be swapped with VFSG on other Eng","B. The VFSG can be re service when AC on ground","C. The VFSG must be replaced"],answer:2},
+{chapterID:"ATA_24_VS",questionID:23,chapter:"ATA 24",q:"23. In addition to systems that traditionally get electrical power, The 787 electrical system supplies power for:",options:["A. Engine start, Pressurization, Wing ice protection, Stabilizer trim, Wheel brake systems.","B. Engine start, Pressurization, Wing ice protection, landing gear alternate extension system","C. Stabilizer trim, Wheel brake systems, nose gear stearing system."],answer:0},
+{chapterID:"ATA_24_VS",questionID:24,chapter:"ATA 24",q:"24. In flight, the RAT will deploy automatically if",options:["A. Loss of all electrical power to the left and right 28v dc buses","B. Loss of all electrical power to the left and right 235v ac buses","C. Loss of all electrical power to captain and first officer flight instruments"],answer:2},
+{chapterID:"ATA_24_VS",questionID:25,chapter:"ATA 24",q:"25. In normal condition, how many APU starter generators will be used to start the APU?",options:["A. Uses 1 ASG","B. Uses 2 ASG","C. Uses 2 VFSG"],answer:0},
+{chapterID:"ATA_24_VS",questionID:26,chapter:"ATA 24",q:"26. In normal condition, how many variable frequency starter generators (VFSG) will be used to start the ENG?",options:["A. Uses 1 VFSG","B. Uses 2 VFSG","C. Uses 1 ASG"],answer:1},
+{chapterID:"ATA_24_VS",questionID:27,chapter:"ATA 24",q:"27. In the air, what type of power does the autotransformer units (ATU) will change",options:["A. Get 235v ac, 3-phase variable frequency and output 115v ac, 3-phase variable frequency","B. Get 115v ac, 3-phase variable frequency and output 235v ac, 3-phase variable frequency","C. Get 235v ac, 3-phase variable frequency and output 28v ac, 1-phase variable frequency"],answer:0},
+{chapterID:"ATA_24_VS",questionID:28,chapter:"ATA 24",q:"28. In the ground handling mode, the loads on the APU hot battery bus stay OFF and the main battery relay (MBR) stays OPEN to",options:["A. let the batteries not to be charged","B. let the batteries charge","C. let the airplane power stay OFF"],answer:1},
+{chapterID:"ATA_24_VS",questionID:29,chapter:"ATA 24",q:"29. On external power receptacle, when the NOT IN USE light come on that mean",options:["A. a power source is connected and on","B. a power is connected but not selected on","C. a power is selected on"],answer:1},
+{chapterID:"ATA_24_VS",questionID:30,chapter:"ATA 24",q:"30. on ground, the battery switch causes the bus power control units (BPCU) to close the main battery relay (MBR) to",options:["A. Connect the main battery to the APU battery bus","B. Permit an auxiliary power unit (APU) battery start","C. Connect the forward external power to 235v AC bus"],answer:1},
+{chapterID:"ATA_24_VS",questionID:31,chapter:"ATA 24",q:"31. ON ground, with ENG and APU are off, the airplane is in the GROUND HANDLING mode if",options:["A. AFT external power is connected but not selected ON","B. Forward external power is connected and selected ON","C. Forward external power is connected but not selected ON"],answer:2},
+{chapterID:"ATA_24_VS",questionID:32,chapter:"ATA 24",q:"32. Packs and cargo heat are inoperative with only forward external power:",options:["A. OFF","B. AUTO","C. ON"],answer:2},
+{chapterID:"ATA_24_VS",questionID:33,chapter:"ATA 24",q:"33. The AFT external power contactors (EPC) is normally control by",options:["A. The Left bus power control unit (L BPCU)","B. The Light bus power control unit (R BPCU)","C. the L2 generator control unit (GCU)"],answer:2},
+{chapterID:"ATA_24_VS",questionID:34,chapter:"ATA 24",q:"34. The airplane is in the GROUND HANDLING mode if all these conditions Exist?",options:["A. AFT external power is connected, The APU is running, Both engines are off","B. Forward external power is connected and selected ON, The APU is not running, one engine is off","C. Forward external power is connected but not selected ON, The APU is not running, Both engines are off"],answer:2},
+{chapterID:"ATA_24_VS",questionID:35,chapter:"ATA 24",q:"35. The APU battery supplies 28v dc for:",options:["A. APU start","B. Navigation lights (during towing operations) and APU start","C. Redundant backup power for some components, APU start and Navigation lights (during towing operations)"],answer:1},
+{chapterID:"ATA_24_VS",questionID:36,chapter:"ATA 24",q:"36. The ATRU (Auto Transformer Rectifier Unit) will",options:["A. Changes 3-phase, 235v ac from the main buses to 3-phase, 115v ac","B. Changes 3-phase, 115v ac from external ground power to 3-phase, 230v ac","C. Change variable frequency 235v ac from the 235v ac buses to +/-270v dc during normal operation"],answer:2},
+{chapterID:"ATA_24_VS",questionID:37,chapter:"ATA 24",q:"37. The bus power control units (BPCU) in the P300 and P400 panels have:",options:["A. The same parts number","B. The different parts number","C. All above in correct."],answer:0},
+{chapterID:"ATA_24_VS",questionID:38,chapter:"ATA 24",q:"38. The Control of the ESIC (Electrical System Indication and Control) is from?",options:["A. A EFB (Electronic Flight Bag) on the flight deck","B. AML (Maintenance Laptop) with wired connection","C. A MFD (Multi Function Display) on the flight deck"],answer:2},
+{chapterID:"ATA_24_VS",questionID:39,chapter:"ATA 24",q:"39. The DRIVE (amber) indication on the DRIVE DISC switch comes on when",options:["A. There is high VFSG oil pressure","B. There is high VFSG oil temperature","C. There is low VFSG oil pressure"],answer:2},
+{chapterID:"ATA_24_VS",questionID:40,chapter:"ATA 24",q:"40. The EBPSUs each receive 28v dc inputs from:",options:["A. The transformer rectifier unit (TRU) output","B. the hot battery bus","C. all above are corrected"],answer:2},
+{chapterID:"ATA_24_VS",questionID:41,chapter:"ATA 24",q:"41. The electrical power system P500 and P600 power conversion panels do these power changes:",options:["A. 235v ac to 115v ac, 115v ac to 235v ac","B. 235v ac to 28v dc, 28v dc to +/- 130v dc.","C. All above are corrected"],answer:2},
+{chapterID:"ATA_24_VS",questionID:42,chapter:"ATA 24",q:"42. The forward external power sources also supply power to the 235v ac buses:",options:["A. Directly","B. through auto transformer units (ATU)","C. Automatic."],answer:1},
+{chapterID:"ATA_24_VS",questionID:43,chapter:"ATA 24",q:"43. The forward external power sources supply power to the left and right 115v ac buses:",options:["A. Directly","B. Through auto transformer units (ATU).","C. All above in correct"],answer:0},
+{chapterID:"ATA_24_VS",questionID:44,chapter:"ATA 24",q:"44. The GATU (Galley Auto Transformer Unit) will:",options:["A. Changes 3-phase, 235v ac from the main buses to 3-phase, 115v ac","B. Changes 3-phase, 115v ac from external ground power to 3-phase, 230v ac","C. Change variable frequency 235v ac from the 235v ac buses to +/-270v dc during normal operation"],answer:0},
+{chapterID:"ATA_24_VS",questionID:45,chapter:"ATA 24",q:"45. The High voltage +/-270v dc goes to motor controllers to operate these high load electric motors:",options:["A. Air conditioning compressors, Electric hydraulic pumps, Ram fans, Nitrogen generation system, VFSGs - for engine start and motoring, ASGs - for APU start, Override jettison fuel pumps.","B. Air conditioning compressors, Electric hydraulic pumps, Ram fans","C. Air conditioning compressors, Electric hydraulic pumps, Ram fans, Nitrogen generation system, VFSGs - for engine start and motoring, ASGs - for APU start"],answer:2},
+{chapterID:"ATA_24_VS",questionID:46,chapter:"ATA 24",q:"46. The LOW charge indicator light show when pushing the battery TEST switch, it mean that:",options:["A. a minimum of 60 minutes remains before battery charge is depleted","B. a minimum of 30 minutes remains before battery charge is depleted","C. a minimum of 15 minutes remains before battery charge is depleted"],answer:2},
+{chapterID:"ATA_24_VS",questionID:47,chapter:"ATA 24",q:"47. The main battery supplies standby power for:",options:["A. RAT extends, APU fire detection system.","B. Critical component and loads until RAT extends , Brakes electric, Refueling left main tank (limited times), hot Battery Bus, Towing, Ground operations.","C. Towing, Ground operations, refueling the right main tank (limited times)."],answer:1},
+{chapterID:"ATA_24_VS",questionID:48,chapter:"ATA 24",q:"48. The main power generation sources for the electrical power system are:",options:["A. The variable frequency starter generators (VFSGs) and the APU starter generators (ASGs)","B. The variable frequency starter generators (VFSGs) and Main batteries","C. The variable frequency starter generators (VFSGs) and External power"],answer:0},
+{chapterID:"ATA_24_VS",questionID:49,chapter:"ATA 24",q:"49. The maximum amount of power a forward external power connector can use is:",options:["A. 90 KVA","B. 120 KVA","C. 140 KVA"],answer:0},
+{chapterID:"ATA_24_VS",questionID:50,chapter:"ATA 24",q:"50. The P300 and P400 panels are:",options:["A. The primary 115v ac and 28v dc power distribution panels","B. the secondary 115v ac and 28v dc power distribution panels","C. the standby 115v ac and 28v dc power distribution panels"],answer:0},
+{chapterID:"ATA_24_VS",questionID:51,chapter:"ATA 24",q:"51. The P49 panel supplies 28v dc for:",options:["A. Manual ram air turbine (RAT) deployment.","B. airplane towing operations.","C. manual ram air turbine (RAT) deployment and airplane towing operations"],answer:2},
+{chapterID:"ATA_24_VS",questionID:52,chapter:"ATA 24",q:"52. The pressure burst disc indicator button extends with red color when",options:["A. There is sufficient air from outside off airplane go into the enclosure","B. differential pressure between the battery enclosure and the pressure in the vent tube is more than 18psig","C. differential pressure between the enclosure and the airplane is more than 3 psid"],answer:2},
+{chapterID:"ATA_24_VS",questionID:53,chapter:"ATA 24",q:"53. The pressure burst disc provides a seal between",options:["A. the battery enclosure and the battery enclosure door","B. the vent tube and discharge point of the airplane skin","C. the battery enclosure and the vent tube"],answer:2},
+{chapterID:"ATA_24_VS",questionID:54,chapter:"ATA 24",q:"54. The purpose of Battery Diode Module",options:["A. Prevents charge of the main battery when captain instrument bus is paralleled with another 28v dc source","B. Prevents charge of the main battery when hot battery bus is paralleled with another 28v dc source","C. Prevents charge of the main battery when hot battery bus have 28v dc power"],answer:1},
+{chapterID:"ATA_24_VS",questionID:55,chapter:"ATA 24",q:"55. the Virtual Ground Service Bus will get power when",options:["A. APU is running and set APU GEN switch to ON","B. FWD External power is available and set the FWD External power switch to ON","C. FWD External power is available and set the GROUND SERVICE switch to ON"],answer:2},
+{chapterID:"ATA_24_VS",questionID:56,chapter:"ATA 24",q:"56. These conditions are necessary to disconnect the generator on the ground:",options:["A. Power applied, FUEL CONTROL switch in RUN position and Push GEN DISC switch","B. Power applied","C. FUEL CONTROL switch in RUN position and Push GEN DISC switch"],answer:0},
+{chapterID:"ATA_24_VS",questionID:57,chapter:"ATA 24",q:"57. To control function of CBIC when the airplane is on the ground, you should",options:["A. Use the maintenance laptop and set GND TEST switch is in NORM","B. Use the EFB and set GND TEST switch is not in NORM","C. Use the maintenance laptop and set GND TEST switch is not in NORM"],answer:2},
+{chapterID:"ATA_24_VS",questionID:58,chapter:"ATA 24",q:"58. To set the level to the power cart capacity available, go to",options:["A. MISC CTRL PGS","B. CBIC","C. ESIC"],answer:0},
+{chapterID:"ATA_24_VS",questionID:59,chapter:"ATA 24",q:"59. What action should be done to open the thermal circuit breakers (TCB)",options:["A. Go to CBIC to open TCB","B. manually open TCB","C. Go to ESIC to open TCB"],answer:1},
+{chapterID:"ATA_24_VS",questionID:60,chapter:"ATA 24",q:"60. What are contained in SPDU (Secondary Power Distribution Unit) cabinet?",options:["A. There are 8 power modules and 2 microprocessor modules.","B. There are 6 power modules and 2 microprocessor modules.","C. There are 16 power modules and 2 microprocessor modules."],answer:2},
+{chapterID:"ATA_24_VS",questionID:61,chapter:"ATA 24",q:"61. What are different between the gateway RPDU and the standard RPDU processor modules?",options:["A. Contain an TTP/c communications interfaces","B. Contain an ARINC 664 and TTP/c communications interfaces","C. Contain an ARINC 664 communications interfaces"],answer:2},
+{chapterID:"ATA_24_VS",questionID:62,chapter:"ATA 24",q:"62. What are the current ratings of the electrical loads supplied by SPDU (Secondary Power Distribution Unit)?",options:["A. Up to 50 amps AC and 45 amps DC.","B. Up to 10 amps for DC and AC.","C. Up to 50 amps DC and 45 amps AC."],answer:2},
+{chapterID:"ATA_24_VS",questionID:63,chapter:"ATA 24",q:"63. What are the necessary conditions to disconnect manually the VFSG (Variable Frequency Starter Generator) on ground?",options:["A. VFSG low oil pressure sensed.","B. Power is applied and engine fuel control switch moves to the RUN position.","C. Power is applied"],answer:1},
+{chapterID:"ATA_24_VS",questionID:64,chapter:"ATA 24",q:"64. What are the nominal output ratings of the VFSG (Variable Frequency Starter Generator)?",options:["A. 3-phase, 115v ac, 250 KVA and 360-800 Hz","B. 3-phase, 235v ac, 250 KVA and 360-800 Hz","C. 3-phase, 235v ac, 250 KVA and 400 Hz"],answer:1},
+{chapterID:"ATA_24_VS",questionID:65,chapter:"ATA 24",q:"65. What are the position of GNR (Ground Neutral Relay) and SC (Starter Contactor) of VFSG (variable frequency starter generator) when it operates as a starter?",options:["A. GNR closes and SC opens.","B. GNR is opens and SC is closes.","C. Both GNR and SC close."],answer:1},
+{chapterID:"ATA_24_VS",questionID:66,chapter:"ATA 24",q:"66. What are the protection function of the RAT (Ram Air Turbine) GCU (Generator Control Unit)?",options:["A. Underfrequency protection","B. Overvoltage protection","C. Both a and b are correct."],answer:2},
+{chapterID:"ATA_24_VS",questionID:67,chapter:"ATA 24",q:"67. What colour of the CRN (Current Return Network ) cables and straps?",options:["A. Green","B. Red","C. Blue"],answer:0},
+{chapterID:"ATA_24_VS",questionID:68,chapter:"ATA 24",q:"68. What component controls the loadshed on B787?",options:["A. The BPCU (Bus Power Control Unit)s","B. The ATRU (Auto Transformer Rectifier Unit)","C. The ELCU (Electrical Load Control Unit)"],answer:0},
+{chapterID:"ATA_24_VS",questionID:69,chapter:"ATA 24",q:"69. What does Battery Enclosure use for",options:["A. Prevent battery from heat","B. Connects to a vent tube that pull the outside air in for cooling","C. Limits the quantity of oxygen for combustion"],answer:2},
+{chapterID:"ATA_24_VS",questionID:70,chapter:"ATA 24",q:"70. What does the component control Bus source breakers",options:["A. remote power distribution units (RPDU)","B. electric load control units (ELCU)","C. thermal circuit breakers (TCB)"],answer:1},
+{chapterID:"ATA_24_VS",questionID:71,chapter:"ATA 24",q:"71. What does the horsepower extraction load shed function do?",options:["A. Prevents the VSFGs from removing too much horsepower from the engines","B. Help the VSFGs increate the horsepower for the engines","C. Prevents the ASGs from removing too much horsepower from the APU"],answer:0},
+{chapterID:"ATA_24_VS",questionID:72,chapter:"ATA 24",q:"72. What does the overvoltage transient protection units (OVTPU) monitor?",options:["A. The 3 phase 115 VAC outputs of the External ground power","B. The 3 phase 235 VAC outputs of the AGSs","C. The 3 phase 235 VAC outputs of the VFSGs"],answer:2},
+{chapterID:"ATA_24_VS",questionID:73,chapter:"ATA 24",q:"73. What happens when high oil temperature (199 +/- 3 deg C) of the VFSG (Variable Frequency Starter Generator) is detected?",options:["A. The DRIVE indication shows amber and the flight crew must manually disconnect the VFSG","B. The VFSG is automatically disconnected by melting an internal solder pellet.","C. Nothing happens."],answer:1},
+{chapterID:"ATA_24_VS",questionID:74,chapter:"ATA 24",q:"74. What happens when the DRIVE DISC switch is pushed in air?",options:["A. The related VFSG (Variable Frequency Starter Generator) is disconnected from the gearbox drive, and GCR (Generator Control Relay) opens to remove excitation from the VFSG","B. The related VFSG (Variable Frequency Starter Generator) is disconnected from the gearbox drive, and GCB (Generator Control Breaker) opens.","C. The related VFSG (Variable Frequency Starter Generator) is disconnected from the gearbox drive, GCR (Generator Control Relay) opens to remove excitation from the VFSG, and GCB (Generator Control Breaker) opens."],answer:2},
+{chapterID:"ATA_24_VS",questionID:75,chapter:"ATA 24",q:"75. what is purpose of the battery diode module",options:["A. to make sure the main battery can only be charged by battery charger","B. to provide a power path from the main battery to the hot battery bus and backward","C. to charge the main battery"],answer:0},
+{chapterID:"ATA_24_VS",questionID:76,chapter:"ATA 24",q:"76. What is status of the generator neutral relay (GNR) during auxiliary power unit (APU) starting",options:["A. The GNR opens the ground to the neutral line of the related ASG","B. The GNR connects the ground to the neutral line of the related ASG","C. The GNR connects the ground to the power line of the related VFSG"],answer:0},
+{chapterID:"ATA_24_VS",questionID:77,chapter:"ATA 24",q:"77. What is the caution when you install the VFSG (Variable Frequency Starter Generator) harnesses?",options:["A. Make sure that you use pliers that have metal jaws to tighten the electrical connectors or you will cause damage to the electrical connectors.","B. Make sure that there is no tension in the electrical harnesses when you connect the electrical connectors. if there is tension, adjust the harness in the spring clips and hinge clamps. tension can cause damage to the electrical connectors and the harnesses.","C. Both a and b are correct."],answer:1},
+{chapterID:"ATA_24_VS",questionID:78,chapter:"ATA 24",q:"78. What is the condition for controlling the CBIC (Circuit Breaker Indication and Control) function on maintenance laptop?",options:["A. When the airplane is on the ground and GND TEST switch is in NORM.","B. When the airplane is on the ground and GND TEST switch must be in DATA LOAD/ENABLE.","C. When the airplane is on the ground and GND TEST switch is not in NORM."],answer:2},
+{chapterID:"ATA_24_VS",questionID:79,chapter:"ATA 24",q:"79. What is the function of the DCLPU (DC Lightning Protection Unit)?",options:["A. Supply lightning surge protection to some RPDUs (Remote Power Distribution Unit)","B. Supply lightning surge protection to some SPDUs (Secondary Power Distribution Unit) and RPDUs (Remote Power Distribution Unit)","C. Supply lightning surge protection to some BPCU (Bus Power Control Units)"],answer:0},
+{chapterID:"ATA_24_VS",questionID:80,chapter:"ATA 24",q:"80. What is the function of VFSG (Variable Frequency Starter Generator) GCU (Generator Control Unit)",options:["A. It continuously monitors the total horsepower extraction from each engine to prevent the overload condition.","B. It controls and monitors the engine start.","C. It monitors and controls the output voltage, and give the fault and current protection."],answer:2},
+{chapterID:"ATA_24_VS",questionID:81,chapter:"ATA 24",q:"81. What is the limitation of controlling the ESIC (Electrical System Indication and Control)?",options:["A. There is no limitation.","B. You can control the ESIC on only one MFD or maintenance laptop at a time.","C. You can control the ESIC on only one MFD at a time."],answer:2},
+{chapterID:"ATA_24_VS",questionID:82,chapter:"ATA 24",q:"82. What is the location of APU and main Battery?",options:["A. Main battery in FWD EE bay and APU battery in AFT EE bay.","B. FWD EE bay.","C. AFT EE bay."],answer:0},
+{chapterID:"ATA_24_VS",questionID:83,chapter:"ATA 24",q:"83. What is the main battery type",options:["A. lithium air battery","B. Nickel-cadmium battery","C. lithium-ion battery"],answer:2},
+{chapterID:"ATA_24_VS",questionID:84,chapter:"ATA 24",q:"84. What is the normal position of the GNR (Generator Neutral Relay)?",options:["A. Connects the neutral line of the VFSG and ASG together","B. Opens the ground to the neutral line of the related VFSG or ASG","C. Connects the ground to the neutral line of the related VFSG or ASG"],answer:2},
+{chapterID:"ATA_24_VS",questionID:85,chapter:"ATA 24",q:"85. What is the purpose of load management function in BPCU (Bus Power Control Unit)?",options:["A. It disconnects electrical loads only when engines start, to prevent insufficient power supply for VFSG (variable frequency starter generator).","B. It disconnects electrical loads to keep the load levels less than the power supply levels, to prevent an overload condition of the electrical power sources.","C. It disconnects electrical loads only when engines are operating, to prevent the VFSGs from removing too much power from the engines."],answer:1},
+{chapterID:"ATA_24_VS",questionID:86,chapter:"ATA 24",q:"86. What kind of electrical power do the 6 generator channels supply?",options:["A. 3-phase, variable-frequency, 235v ac","B. 3-phase, constant-frequency, 235v ac","C. 3-phase, variable-frequency, 115v ac"],answer:0},
+{chapterID:"ATA_24_VS",questionID:87,chapter:"ATA 24",q:"87. What kind of load do the ELCU (Electrical Load Control Unit) control and supply protection?",options:["A. The load with rating up to 50 amps AC.","B. The large loads which receive current and ac voltage that is more than the rating of the thermal circuit breakers.","C. 4 ATRUs (Auto Transformer Rectifier Unit)"],answer:1},
+{chapterID:"ATA_24_VS",questionID:88,chapter:"ATA 24",q:"88. What kind of load does the remote power distribution system (RPDS) will supply",options:["A. the loads have current ratings up to 50 amps dc and 45 amps ac","B. the loads have current ratings up to 10 amps or less","C. the loads have current ratings more than 50 amps dc and 45 amps ac"],answer:1},
+{chapterID:"ATA_24_VS",questionID:89,chapter:"ATA 24",q:"89. What kind of power supply by AC generation system on B787?",options:["A. 115v AC and 28v AC","B. 235v ac and 115v ac","C. 235v ac and 28v ac"],answer:1},
+{chapterID:"ATA_24_VS",questionID:90,chapter:"ATA 24",q:"90. What type of power does the autotransformer rectifier units (ATRU) will change?",options:["A. The 115v ac, 3-phase variable frequency to +/- 270v dc","B. The 235v ac, 3-phase variable frequency to +/- 270v dc","C. The 235v ac, 3-phase variable frequency to +/- 28v dc"],answer:1},
+{chapterID:"ATA_24_VS",questionID:91,chapter:"ATA 24",q:"91. What type of power does the Electric Brake Power Supply Unit will change",options:["A. change 235v dc to +/-130v dc","B. change 115v ac to +/-130v dc","C. change 28v dc to +/-130v dc"],answer:2},
+{chapterID:"ATA_24_VS",questionID:92,chapter:"ATA 24",q:"92. What type of power does the galley autotransformer unit (GATU) will change",options:["A. The 235v ac, 3-phase variable frequency to 115v ac, 3-phase variable frequency","B. The 115v ac, 3-phase variable frequency to 235v ac, 3-phase variable frequency","C. The 235v ac, 3-phase variable frequency to28 v dc"],answer:0},
+{chapterID:"ATA_24_VS",questionID:93,chapter:"ATA 24",q:"93. What type of power does The transformer rectifier units (TRU) will change",options:["A. change 235v ac to 115v ac","B. change 235v ac to 28v ac","C. change 235v ac to 28v dc"],answer:2},
+{chapterID:"ATA_24_VS",questionID:94,chapter:"ATA 24",q:"94. When APU (Auxiliary Power Unit) starts on APU battery, how does the ASG (APU Starter Generator) receive power?",options:["A. The ATRU (Auto Transformer Rectifier Unit) changes the 235v ac to +/-270v dc for the CMSC (Common Motor Starter Controller) that supplies power to the right ASG (APU Starter Generator).","B. The ATRU (Auto Transformer Rectifier Unit) changes the 235v ac to +/-135v dc for the CMSC (Common Motor Starter Controller) that supplies power to the right ASG (APU Starter Generator).","C. The ATRU (Auto Transformer Rectifier Unit) changes the 115v ac to +/-135v dc for the CMSC (Common Motor Starter Controller) that supplies power to the right ASG (APU Starter Generator)."],answer:2},
+{chapterID:"ATA_24_VS",questionID:95,chapter:"ATA 24",q:"95. When disconnect the main battery, which is you should note",options:["A. cannot release the parking brake if it is set before main bat disconnecting","B. The wireless emergency light system (WELS) comes on if you disconnect the main battery before 30 minutes","C. Cannot tow the airplane due to the main battery energizes the brakes"],answer:0},
+{chapterID:"ATA_24_VS",questionID:96,chapter:"ATA 24",q:"96. When do you should wait 22 minutes before you remove power to remove residual heat from the liquid-cooled LRUs",options:["A. One forward external power receptacle is connected and the switch is selected ON","B. When the APU provides power","C. Both forward external power receptacles are connected and switches selected ON"],answer:2},
+{chapterID:"ATA_24_VS",questionID:97,chapter:"ATA 24",q:"97. When is the airplane in the GROUND HANDLING mode?",options:["A. When forward external power is connected and selected on, APU is not running and both engines are off.","B. When forward external power is connected but not selected on, APU is not running and both engines are off.","C. When APU is running on ground and the GROUND SERVICE switch on the master attendant switch panel is on."],answer:1},
+{chapterID:"ATA_24_VS",questionID:98,chapter:"ATA 24",q:"98. When is the GCB (Generator Control Breaker) closed by the GCU (Generator Control Unit)?",options:["A. When engine starts, there are no protective fault conditions.","B. When engine is in operation, VFSG (Variable Frequency Starter Generator) output voltage and frequency are in limits and there are no protective fault conditions.","C. As long as engine start is done, the SC (Starter Contactor) opens and GNR (Ground Neutral Relay) closes."],answer:1},
+{chapterID:"ATA_24_VS",questionID:99,chapter:"ATA 24",q:"99. When is the purpose of SPU (Start Power Unit)?",options:["A. When APU starts on battery, SPU changes 28v dc from the APU (Auxiliary Power Unit) battery to 3-phase 235v ac, then supplies power only to the R2 ATRU (Auto Transformer Rectifier Unit).","B. When APU starts on battery, SPU changes 28v dc from the APU (Auxiliary Power Unit) battery to 3-phase 115v ac, then supplies power only to the R2 ATRU (Auto Transformer Rectifier Unit).","C. When APU starts on battery, SPU changes 28v dc from the APU (Auxiliary Power Unit) battery to 3-phase 115v ac, then supplies power only to the R1 ATRU (Auto Transformer Rectifier Unit)."],answer:1},
+{chapterID:"ATA_24_VS",questionID:100,chapter:"ATA 24",q:"100. When set the ACTIVE level to the power cart capacity , AFTer external power is disconnected",options:["A. the power level will reset to the DEFAULT","B. the power level will not change","C. the power level will change to nearest set value"],answer:0},
+{chapterID:"ATA_24_VS",questionID:101,chapter:"ATA 24",q:"101. when the usual power source is not available, the Electric brake power supply units (EBPSU) get power from",options:["A. main hot battery bus (HOT BB)","B. APU hot battery bus (APU HOT BB)","C. Back up bus (BKUP BUS)"],answer:0},
+{chapterID:"ATA_24_VS",questionID:102,chapter:"ATA 24",q:"102. When usual airplane electrical power sources are not available, which components will supply standby AC and DC power",options:["A. Ram air turbine (RAT) generator, APU battery, ASG","B. Ram air turbine (RAT) generator, Main battery, ASG","C. Ram air turbine (RAT) generator, Main battery, APU battery"],answer:2},
+{chapterID:"ATA_24_VS",questionID:103,chapter:"ATA 24",q:"103. When you reconnect the VFSG (Variable Frequency Starter Generator) to the input shAFT, what is the different between the first and second time you pull the disconnect manual reset handle?",options:["A. You must ensure that the force to pull the disconnect manual reset handle the second time is less than the first time.","B. you must hear or feel the “click” tension at the second time you pull the disconnect manual reset handle.","C. Both a and b are correct."],answer:0},
+{chapterID:"ATA_24_VS",questionID:104,chapter:"ATA 24",q:"104. Where do you access to control of the ESIC?",options:["A. a MFD","B. a EFB","C. a maintenance laptop"],answer:0},
+{chapterID:"ATA_24_VS",questionID:105,chapter:"ATA 24",q:"105. Where does the Main Battery Charger take POWER from",options:["A. The Captain instrument bus","B. The F/O instrument bus","C. The Ground service bus"],answer:0},
+{chapterID:"ATA_24_VS",questionID:106,chapter:"ATA 24",q:"106. Where is the APU battery located in",options:["A. The forward EE bay","B. The AFT EE bay","C. The bulk cargo, near P49 panel"],answer:1},
+{chapterID:"ATA_24_VS",questionID:107,chapter:"ATA 24",q:"107. Where is the Circuit breaker indication and control (CBIC) located",options:["A. In the common computing resource (it is a software application)","B. In FWD EE bay, at P100/P200/P300 panel","C. In the core network system (it is a software application)"],answer:0},
+{chapterID:"ATA_24_VS",questionID:108,chapter:"ATA 24",q:"108. Where is the common motor start controllers (CMSCs) located?",options:["A. In FWD EE bay","B. In the AFT EE bay","C. In the FWD cargo"],answer:1},
+{chapterID:"ATA_24_VS",questionID:109,chapter:"ATA 24",q:"109. Where is the Electrical System Indication and Control (ESIC) located",options:["A. in the CCR cabinets (it is a hosted application)","B. in the core net work","C. in the electrical control panel"],answer:0},
+{chapterID:"ATA_24_VS",questionID:110,chapter:"ATA 24",q:"110. Where is the galley autotransformer unit (GATU) located?",options:["A. Right AFT cargo compartment","B. AFT Galley compartment","C. Left AFT cargo compartment"],answer:2},
+{chapterID:"ATA_24_VS",questionID:111,chapter:"ATA 24",q:"111. Where is the possible location can you operate CBIC:",options:["A. Maintenance laptop ONLY","B. Maintenance laptop or Flight deck multifunction displays (MFD).","C. Flight deck multifunction displays (MFD)."],answer:1},
+{chapterID:"ATA_24_VS",questionID:112,chapter:"ATA 24",q:"112. Which are difference between the main battery and the APU battery",options:["A. There is no difference, they are Lithium-ion battery","B. The main bat is Nickel-cadmium battery ; APU Bat is Lithium-ion battery","C. the APU battery has more capacity for APU starting"],answer:0},
+{chapterID:"ATA_24_VS",questionID:113,chapter:"ATA 24",q:"113. Which bus does the main battery will supplies power",options:["A. The APU hot battery bus","B. The captain instrument bus","C. The back up bus"],answer:1},
+{chapterID:"ATA_24_VS",questionID:114,chapter:"ATA 24",q:"114. Which Circuit Breaker the CBIC (Circuit Breaker Indication and Control) can monitor but no control?",options:["A. Thermal Circuit Breakers (CBT)","B. Electronic Circuit Breaker","C. solid-state relays in the Flight Control Electronics Power Supply Module"],answer:0},
+{chapterID:"ATA_24_VS",questionID:115,chapter:"ATA 24",q:"115. Which components are not controlled by the load shed function",options:["A. Electrical Load Control Units (ELCU)","B. Thermal Circuit Breakers (CBT)","C. Remote Power Distribution Units (RPDU)"],answer:1},
+{chapterID:"ATA_24_VS",questionID:116,chapter:"ATA 24",q:"116. Which computer control AFT Ext POWER",options:["A. The L2 GCU (Generator Control Unit)","B. The BPCU (bus power control units)","C. The L2 ATRU (Auto Transformer Rectifier Unit)"],answer:0},
+{chapterID:"ATA_24_VS",questionID:117,chapter:"ATA 24",q:"117. Which External power source(s) can be used for Left Engine Start with no loads shed?",options:["A. Can use two forward and one AFT power source","B. Can use two forward external power sources","C. Cannot start Left ENG by external power with no Loads shed"],answer:2},
+{chapterID:"ATA_24_VS",questionID:118,chapter:"ATA 24",q:"118. Which lights does the APU battery will supplies 28v dc power",options:["A. Cabin lights (during towing operations)","B. Wing turn off lights (during towing operations)","C. Navigation lights (during towing operations)"],answer:2},
+{chapterID:"ATA_24_VS",questionID:119,chapter:"ATA 24",q:"119. Which RPDU (Remote Power Distribution Unit) send and receive data to and from the BPCU (Bus Power Control Unit)?",options:["A. Standard RPDU","B. Gateway RPDU","C. Both RPDU"],answer:1},
+{chapterID:"ATA_24_VS",questionID:120,chapter:"ATA 24",q:"120. Which statement is true",options:["A. Cannot access to CBIC is from the maintenance laptop","B. Cannot access to CBIC is from a flight deck multifunction display (MFD)","C. Cannot access to CBIC is from a EFB"],answer:2},
+{chapterID:"ATA_24_VS",questionID:121,chapter:"ATA 24",q:"121. Which type of power that the external power receptacle will connect",options:["A. The 3-phase, 235v ac, 400 Hz","B. The 3-phase, 220v ac, 50 Hz","C. The 3-phase, 115v ac, 400 Hz"],answer:2},
+{chapterID:"ATA_24_VS",questionID:122,chapter:"ATA 24",q:"122. Why must do open CB of PECS before Remove/Install CMSC",options:["A. To stop the pumps off integrating cooling system (ICS)","B. To stop the pumps off Power Electronics Cooling System","C. To stop the liquid cooling pump inside CMSC"],answer:1},
+
+{chapterID:"ATA_34_VS",questionID:1,chapter:"ATA 34",q:"1. Angle of attack (AOA) sensors send data to:",options:["A. Air Data Module (ADM)","B. Flight Control Electronics (FCE)","C. Inertial Reference Unit (IRU)"],answer:1},
+{chapterID:"ATA_34_VS",questionID:2,chapter:"ATA 34",q:"2. During the aircraft is in motion on ground, the ERS can align if",options:["A. GNSS data is available and ground speed is more than 30 knots","B. GNSS data is available and ground speed is less than 30 knots","C. Only if the ERS is currently in the navigation mode"],answer:0},
+{chapterID:"ATA_34_VS",questionID:3,chapter:"ATA 34",q:"3. From which ADM the air data goes directly to the Integrated Standby Flight Display (ISFD)",options:["A. Left ADM","B. Right ADM","C. Center ADM"],answer:2},
+{chapterID:"ATA_34_VS",questionID:4,chapter:"ATA 34",q:"4. How can you manually control the WXR (Weather Radar) tilt angle?",options:["A. Select weather radar page on TCP (Tuning Control Panel), use TILT CTRL switch to select MAN to manually control the tilt angle.","B. The control of WXR (Weather Radar) tilt angle from ISSPU (Integrated Surveillance System Processor Unit) is completely automatic","C. By using the WXR control panel on P8 panel."],answer:0},
+{chapterID:"ATA_34_VS",questionID:5,chapter:"ATA 34",q:"5. How does ADRF (Air Data Reference Function) calculate air temperature?",options:["A. On the ground the ADRF uses CAC (Cabin Air Compressor) inlet temperature in air temperature calculations.","B. In the air the ADRF (Air Data Reference Function) uses the average temperature from the 2 TAT sensor elements and the engine inlet air temperature sensors in air temperature calculations.","C. Both a and b are correct."],answer:2},
+{chapterID:"ATA_34_VS",questionID:6,chapter:"ATA 34",q:"6. How does ADRF (Air Data Reference Function) calculate the total pressure?",options:["A. Each ADRF gets data from the 3 pitot ADM (Air Data Module)s, then takes the first pitot ADM data input for calculation.","B. Each ADRF gets data from the 3 pitot ADM (Air Data Module)s,then takes the middle value of the 3 pitot ADM inputs for calculation.","C. Each ADRF gets data from the 3 pitot ADM (Air Data Module)s,then takes the highest value of the 3 pitot ADM inputs for calculation."],answer:1},
+{chapterID:"ATA_34_VS",questionID:7,chapter:"ATA 34",q:"7. How does the AHRUs/IRUs are cooled?",options:["A. Cooled by liquid from PECS loop","B. They are passively cooled","C. Cooled by air blow from air condition pack"],answer:1},
+{chapterID:"ATA_34_VS",questionID:8,chapter:"ATA 34",q:"8. How does the DME interrogator calculate the distance to the stations?",options:["A. Measures the time between the transmit signal and the received reply signal","B. Measures the phase difference between transmit signal and the received reply signal","C. Measures the amplitude difference between transmit signal and the received reply signal"],answer:0},
+{chapterID:"ATA_34_VS",questionID:9,chapter:"ATA 34",q:"9. How does the ISFD (Integrated Standby Flight Display) get 28VDC power?",options:["A. Directly from hot battery bus","B. Directly from captain instrument bus.","C. From FCE (Flight Control Electronics) C1."],answer:2},
+{chapterID:"ATA_34_VS",questionID:10,chapter:"ATA 34",q:"10. How is the ILS (Instrument Landing System)/GLS (GNSS Landing System) function tuned?",options:["A. It can be tuned automatically by the INR (Integrated Navigation Radio),manually tuned by using the navigation radio page on the CDU (Control Display Unit) or using the ALTN NAV page on the TCP (Tuning Control Panel).","B. It can be tuned automatically by the FMF (Flight Management Function),manually tuned by using the navigation radio page on the CDU (Control Display Unit) or using the ALTN NAV page on the TCP (Tuning Control Panel).","C. It can be tuned automatically by the FMF (Flight Management Function),manually tuned by using the navigation radio page on the CDU (Control Display Unit)."],answer:1},
+{chapterID:"ATA_34_VS",questionID:11,chapter:"ATA 34",q:"11. How many data output buses do IRU and AHRU have?",options:["A. 2","B. 4","C. 5"],answer:0},
+{chapterID:"ATA_34_VS",questionID:12,chapter:"ATA 34",q:"12. How many LRRA antennas are there on airplane",options:["A. 2","B. 4","C. 6"],answer:1},
+{chapterID:"ATA_34_VS",questionID:13,chapter:"ATA 34",q:"13. How many TCAS/ATC antenna elements do ATC transponder uses to transmit?",options:["A. Only 1 of the 4 elements","B. 2 of the 4 elements","C. All 4 elements"],answer:0},
+{chapterID:"ATA_34_VS",questionID:14,chapter:"ATA 34",q:"14. How many the air data modules (ADM) are there on AC",options:["A. 2","B. 3","C. 6"],answer:2},
+{chapterID:"ATA_34_VS",questionID:15,chapter:"ATA 34",q:"15. How many Total Air Temperature (TAT) probe are there on airplane?",options:["A. 1","B. 2","C. 3"],answer:0},
+{chapterID:"ATA_34_VS",questionID:16,chapter:"ATA 34",q:"16. How to all intruder traffic with the ATP TRANSPONDER MODE switch",options:["A. Select TA/RA position","B. Select TA ONLY position","C. Select XPDR position"],answer:0},
+{chapterID:"ATA_34_VS",questionID:17,chapter:"ATA 34",q:"17. How to load software into the INR receiver?",options:["A. Load owning by ODLF function","B. Can only load one INR receiver at a time by cross load from the other INR","C. Can only load software into the INR receiver in the shop"],answer:2},
+{chapterID:"ATA_34_VS",questionID:18,chapter:"ATA 34",q:"18. How to remove TCAS messages and symbols from the ND and PFD mini-map?",options:["A. Push the TFC switch (on the EFIS/DSP)","B. Select the NORM on TCAS control panel","C. Push the aural cancel switch"],answer:0},
+{chapterID:"ATA_34_VS",questionID:19,chapter:"ATA 34",q:"19. How to the flight control modules (FCMs) make voted data reference functions (ADRF) data",options:["A. Average value selection","B. Mid-value selection","C. Lowest value selection"],answer:1},
+{chapterID:"ATA_34_VS",questionID:20,chapter:"ATA 34",q:"20. Integrated Surveillance System Processor Unit (ISSPU) connects to Weather Radar Receiver/Transmitter Module (WXR RTM) by:",options:["A. Analog connection","B. Digital connection","C. Fiber optic connection"],answer:2},
+{chapterID:"ATA_34_VS",questionID:21,chapter:"ATA 34",q:"21. Low Range Radio Altimeter (LRRA) sends data to:",options:["A. Flight Control Electronics (FCE) cabinets and Common Data Network (CDN)","B. Only FCE cabinet","C. IRN receivers"],answer:0},
+{chapterID:"ATA_34_VS",questionID:22,chapter:"ATA 34",q:"22. The ADMs change the air pressures to?",options:["A. The ARINC 429 signals.","B. The ARINC 629 signals.","C. The ARINC 329 signals."],answer:0},
+{chapterID:"ATA_34_VS",questionID:23,chapter:"ATA 34",q:"23. The Air Data Modules (ADMs)?",options:["A. Change the pitot and static pressure data to digital signal data and send the digital data to the actuator control electronics (ACE) in the flight control electronics (FCE) cabinets.","B. Change the pitot and static pressure data to digital data.","C. Send the digital data to the actuator control electronics (ACE) in the flight control electronics (FCE) cabinets."],answer:0},
+{chapterID:"ATA_34_VS",questionID:24,chapter:"ATA 34",q:"24. The Air Data Reference System (ADRS) will not calculate the airplane air data such as",options:["A. Radio altitude","B. Temperature","C. Airspeed"],answer:0},
+{chapterID:"ATA_34_VS",questionID:25,chapter:"ATA 34",q:"25. The airplane personality module (APM) that connect to each IRU and AHRU use to",options:["A. Gives correction for mounting tray misalignments","B. Change ARINC 429 signal of each IRU and AHRU to fiber optic signal","C. Gives back up aircraft attitude data for each IRU and AHRU every replacemen"],answer:0},
+{chapterID:"ATA_34_VS",questionID:26,chapter:"ATA 34",q:"26. The Angle Of Attack (AOA) sensors sense the angle?",options:["A. Between the wing and the direction of the airflow.","B. Between the wing chord line and the airflow.","C. Between the wing chord line and the direction of the airflow"],answer:2},
+{chapterID:"ATA_34_VS",questionID:27,chapter:"ATA 34",q:"27. The ATC transponder do not responds and sends this data to the ground station",options:["A. The 4-digit aircraft identifier (mode A)","B. Aircraft altitude (mode C)","C. Aircraft altitude and a 24-bit identification number (mode S)"],answer:2},
+{chapterID:"ATA_34_VS",questionID:28,chapter:"ATA 34",q:"28. The CMCF ground test lets you do tests of the:",options:["A. Air data system only","B. Total air temperature system only","C. Air data system, Total air temperature system and Heaters."],answer:2},
+{chapterID:"ATA_34_VS",questionID:29,chapter:"ATA 34",q:"29. The damage to the static ports is?",options:["A. Permitted","B. No permitted","C. Within certain allowable limit"],answer:1},
+{chapterID:"ATA_34_VS",questionID:30,chapter:"ATA 34",q:"30. The earth reference system (ERS) calculates these primary inertial parameters for:",options:["A. Attitude, Heading, Velocity, Position","B. Attitude only","C. Velocity, Position only"],answer:0},
+{chapterID:"ATA_34_VS",questionID:31,chapter:"ATA 34",q:"31. The ISFD gives the flight crew an additional (third) source of airplane that are?",options:["A. Attitude, radio altitude, and mach","B. Attitude, airspeed, and barometric altitude","C. Magnetic heading, airspeed, and barometric altitude"],answer:1},
+{chapterID:"ATA_34_VS",questionID:32,chapter:"ATA 34",q:"32. The pitot probes damage is:",options:["A. Permitted","B. No Permitted","C. Within certain allowable limit"],answer:1},
+{chapterID:"ATA_34_VS",questionID:33,chapter:"ATA 34",q:"33. The pitot-static system has these components?",options:["A. 3 pitot probes","B. 6 static ports","C. 3 pitot probes and 6 static ports"],answer:2},
+{chapterID:"ATA_34_VS",questionID:34,chapter:"ATA 34",q:"34. The pitot-static system sends pitot pressure and static pressure to the Air Data Modules (ADM) for changing air pressures to ARINC 429 data, then send to:",options:["A. The ADRS.","B. The ADRF.","C. The FCMS."],answer:1},
+{chapterID:"ATA_34_VS",questionID:35,chapter:"ATA 34",q:"35. The Probe heat is on?",options:["A. When two engine is shutdown","B. When gpu connected","C. When an engine is running"],answer:2},
+{chapterID:"ATA_34_VS",questionID:36,chapter:"ATA 34",q:"36. The SET INERTIAL POSITION line of the CDU POS INIT page shows 'Boxes' when?",options:["A. GPS data is available - Position data entry not required","B. The airplane personality module data is fail - APM data manual entry required","C. GPS data is not available - Position data entry required"],answer:2},
+{chapterID:"ATA_34_VS",questionID:37,chapter:"ATA 34",q:"37. The static ports are:",options:["A. Not heated.","B. Heated.","C. Heated by hot air."],answer:0},
+{chapterID:"ATA_34_VS",questionID:38,chapter:"ATA 34",q:"38. The TAT probe has a(n):",options:["A. The internal 110v ac heater to prevent ice.","B. The internal 115v ac heater to prevent ice.","C. The internal 125v ac heater to prevent ice."],answer:1},
+{chapterID:"ATA_34_VS",questionID:39,chapter:"ATA 34",q:"39. The TAT probe is on?",options:["A. The left side of the forward fuselage.","B. The right side of the forward fuselage.","C. The left side of the aft fuselage."],answer:0},
+{chapterID:"ATA_34_VS",questionID:40,chapter:"ATA 34",q:"40. The types of air pressure inputs from pitot probes and static ports on the airplane fuselage are?",options:["A. The static air pressure","B. The pitot air pressure","C. The total pressure from pitot probes and static pressure from static ports"],answer:2},
+{chapterID:"ATA_34_VS",questionID:41,chapter:"ATA 34",q:"41. To prevent PWS operation during engine runs",options:["A. Open the ISSPU circuit breakers","B. Set WXR controls in TEST mode","C. Run engine with N1 more than 60%"],answer:0},
+{chapterID:"ATA_34_VS",questionID:42,chapter:"ATA 34",q:"42. What are different between IRUs and AHRU?",options:["A. The AHRUs have decreased-performance gyros","B. They are the same and fully interchange able","C. The IRUs are active cooled but the AHRUs are passively cooled"],answer:0},
+{chapterID:"ATA_34_VS",questionID:43,chapter:"ATA 34",q:"43. What do you should note when replacing the IRS component?",options:["A. Do not replace an APM and the related IRU or AHRU at the same time","B. Must replace an APM and the related IRU or AHRU at the same time","C. Have to replace an IRU and onside AHRU at the same time"],answer:0},
+{chapterID:"ATA_34_VS",questionID:44,chapter:"ATA 34",q:"44. What does Aircraft Installation Delay (AID) function use (regarding to LRRA)",options:["A. Compensate for the length of the signal path","B. Radio altimeter altitude show zero when airplane weighs on wheel","C. Reduce the difference between the frequency of received and the transmitted signals"],answer:0},
+{chapterID:"ATA_34_VS",questionID:45,chapter:"ATA 34",q:"45. What does the low range radio altimeter (LRRA) system measures?",options:["A. The height of the airplane above the sea level","B. The height of the airplane above the ground","C. The pressure altitude of the airplane"],answer:1},
+{chapterID:"ATA_34_VS",questionID:46,chapter:"ATA 34",q:"46. What does the standby magnetic compass shows?",options:["A. Aircraft heading relative to the nearest VOR station","B. Aircraft heading relative to the true north pole","C. Aircraft heading relative to the magnetic north pole"],answer:2},
+{chapterID:"ATA_34_VS",questionID:47,chapter:"ATA 34",q:"47. What is Automatic Dependent Surveillance (ADS-B) system?",options:["A. Provides ground control personnel data of airplanes in XPDR mode","B. Respond flight crews and ground control personnel with airplane data when interrogated","C. Provides flight crews and ground control personnel data of nearby airplanes"],answer:2},
+{chapterID:"ATA_34_VS",questionID:48,chapter:"ATA 34",q:"48. What is the function of TCAS/ATC antenna relays?",options:["A. To connect the antenna to RPDU (Remote Power Distribution Unit)","B. To control the transmitting the interrogation signals and receiving the reply signals","C. To connect either the left or right ISSPU (Integrated Surveillance System Processor Unit) to the TCAS (Traffic Alert and Collision Avoidance System)/ATC (Air Traffic Control) antennas."],answer:2},
+{chapterID:"ATA_34_VS",questionID:49,chapter:"ATA 34",q:"49. What is the function of the compensation screws of standby magnetic compass?",options:["A. To correct for magnetic deviations caused by electric currents in the flight deck.","B. To adjust the position of the standby magnetic compass.","C. To adjust the intergrated light in the standby magnetic compass."],answer:0},
+{chapterID:"ATA_34_VS",questionID:50,chapter:"ATA 34",q:"50. What is the purpose of the VOR (VHF Omnidirectional Range) function in The INR (Integrated Navigation Radio)?",options:["A. It calculates the magnetic heading of the airplane from the ground station and finds the station identifier signals","B. It calculates the magnetic bearing of the airplane from the ground station and finds the station identifier signals.","C. It calculates the relative bearing of the airplane from the ground station and finds the station identifier signals."],answer:1},
+{chapterID:"ATA_34_VS",questionID:51,chapter:"ATA 34",q:"51. What is the Red color show for intensity of the weather?",options:["A. Moderate returns of moisture","B. Heavy returns of moisture","C. Turbulence"],answer:1},
+{chapterID:"ATA_34_VS",questionID:52,chapter:"ATA 34",q:"52. When aligning Earth Reference System (ERS), if a GPS position is received, the POS INIT page on the CDU will?",options:["A. Display boxes in the SET INERTIAL POSITION line","B. Display dashes in the SET INERTIAL POSITION line","C. Display blank in the SET INERTIAL POSITION line"],answer:1},
+{chapterID:"ATA_34_VS",questionID:53,chapter:"ATA 34",q:"53. When at least 1 IRS (Inertial Reference System) switch is ON and the ERS (Earth Reference System) is in the ALIGN mode, where can you see the time remaining for the ERS alignment?",options:["A. TIME TO ALIGN (in minutes) on the MFD(Multifunction Display).","B. TIME TO ALIGN(in minutes) on the HUD (Head Up Display).","C. TIME TO ALIGN(in minutes) on the PFD (Primary Flight Display) mini-map."],answer:2},
+{chapterID:"ATA_34_VS",questionID:54,chapter:"ATA 34",q:"54. When does the ADRF use TAT probe data for temperature calculations?",options:["A. Groundspeed is less than 50 knots","B. Groundspeed is at more than 50 knots","C. When an engine is running"],answer:1},
+{chapterID:"ATA_34_VS",questionID:55,chapter:"ATA 34",q:"55. When does the IRS ON BAT light on the (PFC/IRS/HR) control panel comes on",options:["A. Either IRS switch is in the ON position when an IRU (or AHRU) primary power is removed","B. When the ground crews call sound","C. When aircraft is powered with only one main power source during an IRS switch is ON position"],answer:0},
+{chapterID:"ATA_34_VS",questionID:56,chapter:"ATA 34",q:"56. When does the radio altitude will not show?",options:["A. Airplane descends through the radio minimums","B. The radio altitude is more than 2500 feet","C. The radio altitude is between -20 and 2500 feet"],answer:1},
+{chapterID:"ATA_34_VS",questionID:57,chapter:"ATA 34",q:"57. When push the TFC (traffic) switch, which display below the TCAS messages will not show?",options:["A. ND in the MAP mode","B. ND in the PLAN mode","C. PFD mini-map mode"],answer:1},
+{chapterID:"ATA_34_VS",questionID:58,chapter:"ATA 34",q:"58. When replace the IRU (Inertial Reference Unit) or AHRU (Attitude and Heading Reference Unit) we must note:",options:["A. Replace the IRU (or AHRU) and the related APM (Airplane Personality Module) at the same time","B. Replace the IRU (or AHRU) when there is a related APM (Airplane Personality Module) maintenance message","C. Do not replace the IRU (or AHRU) and the related APM (Airplane Personality Module) at the same time"],answer:2},
+{chapterID:"ATA_34_VS",questionID:59,chapter:"ATA 34",q:"59. When the transponder modes is ALT RPTG OFF, the air traffic control (ATC) function will?",options:["A. Does not respond to interrogations","B. Responds with mode A data only","C. Responds with mode A and mode C data"],answer:1},
+{chapterID:"ATA_34_VS",questionID:60,chapter:"ATA 34",q:"60. When there is a terrain conflict threat, what message shows on the ND (Navigation Display) and PFD (Primary Flight Display) mini-map?",options:["A. TERRAIN shows in red.","B. TERRAIN shows in red if the alert is a warning and shows amber if the alert is a caution.","C. TERR POS shows in red."],answer:1},
+{chapterID:"ATA_34_VS",questionID:61,chapter:"ATA 34",q:"61. When Use the MKP (Multifunction Keypad) to enter the Drag Factor and Fuel Flow Factor values, you should note:",options:["A. Drag-only entries may be entered with or without a slash preceding","B. Drag and fuel flow values must be separated by a slash","C. Fuel Flow values must be followed by a slash"],answer:1},
+{chapterID:"ATA_34_VS",questionID:62,chapter:"ATA 34",q:"62. Where are the GPS antennas located?",options:["A. On the bottom of the fuselage","B. On the top of the fuselage","C. One on the top of the fuselage and the other on the bottom"],answer:1},
+{chapterID:"ATA_34_VS",questionID:63,chapter:"ATA 34",q:"63. Where are the TCAS/ATC antennas located?",options:["A. On the top of the fuselage","B. On the bottom of the fuselage","C. One on the top of the fuselage and the other on the bottom"],answer:2},
+{chapterID:"ATA_34_VS",questionID:64,chapter:"ATA 34",q:"64. Where do you load EGPWS database for update",options:["A. EFB","B. CCR","C. ISSPU"],answer:2},
+{chapterID:"ATA_34_VS",questionID:65,chapter:"ATA 34",q:"65. Where does the air data modules (ADM) will send the digital data",options:["A. To the Actuator Control Electronics (ACE) in the FCE cabinets","B. To General Processor Modules (GPM) in the CCR cabinets","C. To File Server Module (FSM) in the Core Net Work cabinets"],answer:0},
+{chapterID:"ATA_34_VS",questionID:66,chapter:"ATA 34",q:"66. Where does the display function show the 4-digit transponder code ?",options:["A. In the AUX area on the PFD","B. In the right bottom of NDs","C. In the ATA 34 maintenance page"],answer:0},
+{chapterID:"ATA_34_VS",questionID:67,chapter:"ATA 34",q:"67. Where does the marker beacon (MB) function can active",options:["A. In the left INR receiver only","B. In the right INR receiver only","C. In in the left and right INR receiver"],answer:0},
+{chapterID:"ATA_34_VS",questionID:68,chapter:"ATA 34",q:"68. Where is ILS Glideslope Antenna?",options:["A. Behind the nose radome and above the weather radar","B. Behind the nose radome and below the weather radar","C. On the bottom of fuselage between nose and main landing gear"],answer:1},
+{chapterID:"ATA_34_VS",questionID:69,chapter:"ATA 34",q:"69. Where is the Flight Management Function (FMF) located?",options:["A. In the CCR cabinets","B. In the CDU","C. In the FCE"],answer:0},
+{chapterID:"ATA_34_VS",questionID:70,chapter:"ATA 34",q:"70. Where is the marker beacon (MB) function located?",options:["A. Only in the left integrated navigation radio (INR)","B. Only in the right integrated navigation radio (INR)","C. On both INR but only active only active in the left INR"],answer:2},
+{chapterID:"ATA_34_VS",questionID:71,chapter:"ATA 34",q:"71. Where the capture function receives localizer signals through:",options:["A. The VOR antenna on top of the vertical stabilizer","B. The localizer antenna in the radome","C. The glideslope antenna in the radome"],answer:0},
+{chapterID:"ATA_34_VS",questionID:72,chapter:"ATA 34",q:"72. Where the TAT data show",options:["A. On EICAS","B. TAT data does not show","C. On fuel Maintenace data page"],answer:0},
+{chapterID:"ATA_34_VS",questionID:73,chapter:"ATA 34",q:"73. Which altitude data will show on PFD when the instrument source select switch in the ALTN position",options:["A. Data from the Flight Control Electronics (FCE)","B. Data from the Integrated Standby Flight Display (ISFD)","C. Data from the Global Positioning System (GPS)"],answer:1},
+{chapterID:"ATA_34_VS",questionID:74,chapter:"ATA 34",q:"74. Which below function is not combined on the Integrated Navigation Radio (INR) system",options:["A. VHF Omnidirectional Ranging (VOR)","B. Approach and landing guidance (ILS/GLS)","C. Traffic alert and Collision Avoidance System (TCAS)"],answer:2},
+{chapterID:"ATA_34_VS",questionID:75,chapter:"ATA 34",q:"75. Which component makes the ADS-B Out signal?",options:["A. The software in CCR","B. Function in the ISSPU","C. Function in the IRU"],answer:1},
+{chapterID:"ATA_34_VS",questionID:76,chapter:"ATA 34",q:"76. Which component send the localizer and glideslope data to the ISFD (Integrated Standby Flight Display)?",options:["A. The right INR (Integrated Navigation Radio).","B. The left INR (Integrated Navigation Radio).","C. Both of left and right INR (Integrated Navigation Radio)."],answer:1},
+{chapterID:"ATA_34_VS",questionID:77,chapter:"ATA 34",q:"77. Which data do the VOR function receives will calculate?",options:["A. The magnetic bearing of the airplane from the beacon","B. The airplane-to-ground slant range distance","C. The bearing from the airplane to non-directional beacon (NDB) ground stations"],answer:0},
+{chapterID:"ATA_34_VS",questionID:78,chapter:"ATA 34",q:"78. Which mode does the TCAS function transmits using?",options:["A. Mode A","B. Mode C","C. Mode S"],answer:2},
+{chapterID:"ATA_34_VS",questionID:79,chapter:"ATA 34",q:"79. Which probes/sensors send analog signal directly to ACE (Actuator Control Electronics)?",options:["A. TAT probe.","B. Left and right AOA sensors.","C. Center pitot probe."],answer:1},
+{chapterID:"ATA_34_VS",questionID:80,chapter:"ATA 34",q:"80. Which system is not functioned of the integrated surveillance system (ISS)?",options:["A. Traffic alert and collision avoidance system (TCAS)","B. Terrain awareness and warning system (TAWS)","C. The low range radio altimeter (LRRA) system"],answer:2},
+{chapterID:"ATA_34_VS",questionID:81,chapter:"ATA 34",q:"81. The element colors of TCAS/ATC Antenna are: (level 1)",options:["A. Yellow, Black","B. Blue, Red","C. A and B are corrected"],answer:2},
+{chapterID:"ATA_34_VS",questionID:82,chapter:"ATA 34",q:"82. What data will be sent to the ground station by The ATC (Air Traffic Control) function (after decoding interrogation signals)? (level 2)",options:["A. Aircraft Radio Altitude or Identifier Data","B. Aircraft Bearing Data or Identifier Data","C. Aircraft Barometric Altitude or Identifier Data"],answer:2},
+{chapterID:"ATA_34_VS",questionID:83,chapter:"ATA 34",q:"83. The air data reference system (ADRS) uses its components and software functions to calculate airplane parameter such as: (level 3)",options:["A. Airspeed, Barometric altitude and Temperature","B. Temperature","C. Airspeed"],answer:0},
+{chapterID:"ATA_34_VS",questionID:84,chapter:"ATA 34",q:"84. Non-normal failure indications for the air data reference system (ADRS) show as: (level 1)",options:["A. Failure flags (amber) on the primary flight display (PFD)","B. Failure flags (green) on the head-up display (HUD)","C. All above are correct"],answer:2},
+{chapterID:"ATA_34_VS",questionID:85,chapter:"ATA 34",q:"85. Where is the PFD (primary flight displays) take airspeed and altitude data if there is a failure of all FCM (Flight Control Module)? (level 1)",options:["A. Integrated Standby Flight Display","B. Standby Magnetic Compass","C. Attitude and Heading Reference Unit"],answer:0},
+{chapterID:"ATA_34_VS",questionID:86,chapter:"ATA 34",q:"86. Which component send the localizer and glideslope data to the ISFD (Integrated Standby Flight Display)? (level 2)",options:["A. The right INR (Integrated Navigation Radio)","B. The left INR (Integrated Navigation Radio)","C. Both of left and right INR (Integrated Navigation Radio)"],answer:1},
+{chapterID:"ATA_34_VS",questionID:87,chapter:"ATA 34",q:"87. To load software into the INR (Integrated Navigation Radio) receiver, you should: (level 2)",options:["A. Load software when the INR receiver is on the airplane","B. Load software when the INR receiver is in the shop","C. Cannot load software for the INR receiver (have no softwre to load)"],answer:1},
+{chapterID:"ATA_34_VS",questionID:88,chapter:"ATA 34",q:"88. When does the SET INERTIAL POSITION line of the CDU POS INIT page show 'Boxes'? (Level 1)",options:["A. GPS data is available - Position data entry not required","B. The airplane personality module data to fail - APM data manual entry required","C. GPS data is not available - Position data entry required"],answer:2},
+{chapterID:"ATA_34_VS",questionID:89,chapter:"ATA 34",q:"89. Where is the Flight Management Function (FMF) located?",options:["A. In the CCR cabinets","B. In the CDU","C. In the FCE"],answer:0},
+{chapterID:"ATA_34_VS",questionID:90,chapter:"ATA 34",q:"90. where do you load EGPWS database for updating (Level 2)",options:["A. LFB","B. CCR","C. ISSPU"],answer:2},
+{chapterID:"ATA_34_VS",questionID:91,chapter:"ATA 34",q:"91. Where is the flight management function (FMF) located? (Level 2)",options:["A. It is hosted software function in the CCR cabinets","B. It is hosted software function in the CDU","C. It is hosted software function in the FCE"],answer:0},
+{chapterID:"ATA_34_VS",questionID:92,chapter:"ATA 34",q:"92. The MB (Marker Beacon) function operates in : (level 2)",options:["A. Left INR (Integrated Navigation Radio) receiver","B. Right INR (Integrated Navigation Radio) receiver","C. Left ISSPU (Integrated Surveillance System Processor Unit)"],answer:0},
+{chapterID:"ATA_34_VS",questionID:93,chapter:"ATA 34",q:"93. What does the ISFD give the flight crew? (Level 1)",options:["A. Attitude, radio altitude, and mach","B. Attitude, airspeed, and barometric altitude","C. Magnetic heading, airspeed, and barometric altitude"],answer:1},
+{chapterID:"ATA_34_VS",questionID:94,chapter:"ATA 34",q:"94. Where are the GPS antennas located?",options:["A. On the bottom of the fuselage","B. On the top of the fuselage","C. One on the top of the fuselage and the other on the bottom"],answer:1},
+{chapterID:"ATA_34_VS",questionID:95,chapter:"ATA 34",q:"95. During inspection of the Low Range Radio Altimeter (LRRA) antenna, if connector nuts have no corrosion but there is corrosion on the surface of the antenna connector and the backplate (level 2)",options:["A. Replace the antenna immediately","B. Do not replace the antenna","C. Replace the antenna after 03 flight day"],answer:1},
+{chapterID:"ATA_34_VS",questionID:96,chapter:"ATA 34",q:"96. What you do to prevent PWS operation during engine runs? (Level 3)",options:["A. Open the ISSPU circuit breakers","B. Set WXR controls in TEST mode","C. Run engine with N1 more than 60%"],answer:0},
+{chapterID:"ATA_34_VS",questionID:97,chapter:"ATA 34",q:"97. What is the usual switch position mode of operation for the TCAS function? (Level 2)",options:["A. Select TA/RA position","B. Select TA ONLY position","C. Select XPDR position"],answer:0},
+{chapterID:"ATA_34_VS",questionID:98,chapter:"ATA 34",q:"98. Which condition make the PWS (Predictive Windshear System) goes off? (level 2)",options:["A. The airplane descends below 2300 feet radio altitude","B. Airplane is on the ground and An engine goes to takeoff thrust","C. The airplane climbs above 2300 feet radio altitude"],answer:2},
+{chapterID:"ATA_34_VS",questionID:99,chapter:"ATA 34",q:"99. The DME (Distance Measuring Equipment) interrogators send and receive RF (Radio Frequency) signals through: (level 2)",options:["A. The On-side DME Antenna","B. The Off-side DME Antenna","C. The Both DME Antenna"],answer:0},
+{chapterID:"ATA_34_VS",questionID:100,chapter:"ATA 34",q:"100. Which data do the angle of attack (AOA) sensors sense? (Level 3)",options:["A. The ambient air pressure around the airplane","B. The air temperature outside the airplane","C. The difference between the wing chord line and the direction of the airflow"],answer:2},
+{chapterID:"ATA_34_VS",questionID:101,chapter:"ATA 34",q:"101. Where is the ADRF (Air Data Reference Function) located? (level 1)",options:["A. In the FCM (flight control module)","B. In the CCR (Common Computing Resource)","C. The ERS (Earth Reference System)"],answer:0},
+{chapterID:"ATA_34_VS",questionID:102,chapter:"ATA 34",q:"102. Where are the GPS antennas located? (Level 1)",options:["A. The antennas are on the bottom of the fuselage","B. The antennas are on the top of the fuselage","C. The left antennas are on the top of the fuselage, the right on the bottom of the fuselage"],answer:1},
+{chapterID:"ATA_34_VS",questionID:103,chapter:"ATA 34",q:"103. The TAT data shows on: (level 3)",options:["A. The EICAS","B. The head-up display","C. The MCDU"],answer:0},
+{chapterID:"ATA_34_VS",questionID:104,chapter:"ATA 34",q:"104. The ERS components are in: (level 1)",options:["A. The fwd EE bay","B. The aft EE bay","C. The mid EE bay"],answer:1},
+{chapterID:"ATA_34_VS",questionID:105,chapter:"ATA 34",q:"105. Where does the capture function receive localizer signals through? (Level 1)",options:["A. The VOR antenna on top of the vertical stabilizer","B. The the localizer antenna in the radome","C. The the glideslope antenna in the radome"],answer:0},
+{chapterID:"ATA_34_VS",questionID:106,chapter:"ATA 34",q:"106. How many copies of the Flight Management Function software in the CCR (Common Computing Resource) cabinets (level 2)",options:["A. There are Two copies: One in Left CCR, One in Right CCR","B. There are Three copies: Two in Left CCR, One in Right CCR","C. There are Three copies: One in Left CCR, Two in Right CCR"],answer:1},
+{chapterID:"ATA_34_VS",questionID:107,chapter:"ATA 34",q:"107. What does the Red color show for intensity of the weather? (Level 2)",options:["A. Moderate returns of moisture","B. Heavy returns of moisture","C. Turbulence"],answer:1},
+{chapterID:"ATA_34_VS",questionID:108,chapter:"ATA 34",q:"108. When does the pilot Probe heater turn on? (Level 3)",options:["A. When an engine is running","B. The pilot Probes are not heated","C. When engine thrust is above idle"],answer:0},
+{chapterID:"ATA_34_VS",questionID:109,chapter:"ATA 34",q:"109. A function of the ISS (Integrated Surveillance System) is : (level 2)",options:["A. Approach and landing guidance","B. The FMF (Flight Management Function)","C. WXR (Weather Radar) with PWS (Predictive Windshear System)"],answer:2},
+
 
 ];
 
@@ -474,6 +1082,7 @@ const originalQuestions = [
    ========================= */
 
 let questions = [];
+let quizSubmitted = false;
 
 let wrongQuestions = {}; /* 08/08/26 */
 let reviewWrongMode = false; /* 01/08/26 */
@@ -502,13 +1111,14 @@ function renderQuiz() {
   const quizDiv = document.getElementById("quiz");
   quizDiv.innerHTML = "";
   document.getElementById("score").innerText = "";
+  quizSubmitted = false;
 
   questions.forEach((q, i) => {
-    let html = `<div class="question"><p>${i+1}. ${q.q}</p>`;
+    let html = `<div class="question" id="question-${i}"><p>${i+1}. ${q.q}</p>`;
     q.options.forEach((opt, j) => {
       html += `
         <label class="option" data-q="${i}" data-o="${j}">
-          <input type="radio" name="q${i}" value="${j}" onchange="handleInstant(${i})">
+          <input type="radio" name="q${i}" value="${j}" onchange="handleAnswerChange(${i})">
           <span>${opt}</span>
         </label><br>
       `;
@@ -516,6 +1126,8 @@ function renderQuiz() {
     html += `</div>`;
     quizDiv.innerHTML += html;
   });
+
+  updateQuestionNavigator();
 }
 
 /* Submit */
@@ -547,6 +1159,9 @@ function submitQuiz() {
   });
 
   updateWrongQuestionList(); /* 01/08/26 */
+
+  quizSubmitted = true;
+  updateQuestionNavigator();
 
   let correct_percentage = ((score / questions.length) * 100).toFixed(2);
 
@@ -584,10 +1199,69 @@ function handleInstant(qIndex) {
 }
 
 
+/* Question navigator */
+function handleAnswerChange(qIndex) {
+  handleInstant(qIndex);
+  updateQuestionNavigator();
+}
+
+function toggleQuestionNavigator(forceOpen) {
+  const panel = document.getElementById("questionNavigator");
+  const toggle = document.getElementById("questionNavigatorToggle");
+  const shouldOpen = typeof forceOpen === "boolean"
+    ? forceOpen
+    : panel.hidden;
+
+  panel.hidden = !shouldOpen;
+  toggle.setAttribute("aria-expanded", String(shouldOpen));
+}
+
+function jumpToQuestion(qIndex) {
+  const target = document.getElementById(`question-${qIndex}`);
+  if (target) {
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+function updateQuestionNavigator() {
+  const grid = document.getElementById("questionGrid");
+  if (!grid) return;
+
+  grid.innerHTML = "";
+
+  questions.forEach((q, i) => {
+    const selected = document.querySelector(`input[name="q${i}"]:checked`);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = String(i + 1);
+    button.setAttribute("aria-label", `Go to question ${i + 1}`);
+    button.onclick = () => jumpToQuestion(i);
+
+    if (quizSubmitted) {
+      if (selected && Number(selected.value) === q.answer) {
+        button.classList.add("nav-correct");
+        button.title = `Question ${i + 1}: Correct`;
+      } else if (selected) {
+        button.classList.add("nav-wrong");
+        button.title = `Question ${i + 1}: Incorrect`;
+      } else {
+        button.title = `Question ${i + 1}: Unanswered`;
+      }
+    } else if (selected) {
+      button.classList.add("nav-answered");
+      button.title = `Question ${i + 1}: Answered`;
+    } else {
+      button.title = `Question ${i + 1}: Not answered`;
+    }
+
+    grid.appendChild(button);
+  });
+}
+
 /* Reset */
 function resetQuiz() {
   const shuffleEnabled = document.getElementById("shuffleToggle").checked;
-  const selectedChapter = document.getElementById("chapterSelect").value;
+  const selectedChapterID = document.getElementById("chapterSelect").value;
 
   let count = parseInt(document.getElementById("questionCount").value);
   let start = parseInt(document.getElementById("rangeStart").value);
@@ -595,7 +1269,7 @@ function resetQuiz() {
 
   // Get chapter pool
   let pool = originalQuestions
-      .filter(q => q.chapter === selectedChapter)
+      .filter(q => q.chapterID === selectedChapterID)
       .map(q => JSON.parse(JSON.stringify(q))); /* 01/08/26 */ // ver2 //
 
   if (pool.length === 0) {
@@ -641,25 +1315,35 @@ function populateChapterSelect() {
   const select = document.getElementById("chapterSelect");
   select.innerHTML = "";
 
-  const chapters = [...new Set(originalQuestions.map(q => q.chapter))];
+  let allowedChapterIDs;
 
-  chapters.forEach(ch => {
+  if (selectedExamID) {
+    const exam = exams.find(e => e.examID === selectedExamID);
+    allowedChapterIDs = exam ? exam.chapters : [];
+  } else {
+    allowedChapterIDs = [...new Set(originalQuestions.map(q => q.chapterID))];
+  }
+
+  allowedChapterIDs.forEach(chapterID => {
+    const chapterQuestion = originalQuestions.find(q => q.chapterID === chapterID);
+    if (!chapterQuestion) return;
+
     const opt = document.createElement("option");
-    opt.value = ch;
-    opt.textContent = ch;
+    opt.value = chapterID;
+    opt.textContent = chapterQuestion.chapter;
     select.appendChild(opt);
   });
 
-  updateChapterSize(); //
+  updateChapterSize();
 }
 
 function selectAllInChapter() {
-  const selectedChapter = document.getElementById("chapterSelect").value;
+  const selectedChapterID = document.getElementById("chapterSelect").value;
 
   let start = parseInt(document.getElementById("rangeStart").value);
   let end = parseInt(document.getElementById("rangeEnd").value);
 
-  let pool = originalQuestions.filter(q => q.chapter === selectedChapter);
+  let pool = originalQuestions.filter(q => q.chapterID === selectedChapterID);
 
   if (isNaN(start) || start < 1) start = 1;
   if (isNaN(end) || end > pool.length) end = pool.length;
@@ -674,10 +1358,10 @@ function selectAllInChapter() {
 }
 
 function updateChapterSize() {
-  const selectedChapter = document.getElementById("chapterSelect").value;
+  const selectedChapterID = document.getElementById("chapterSelect").value;
 
   const size = originalQuestions.filter(
-    q => q.chapter === selectedChapter
+    q => q.chapterID === selectedChapterID
   ).length;
 
   document.getElementById("chapterSize").textContent =
@@ -694,12 +1378,12 @@ function updateWrongQuestionList(){
     const list =
         document.getElementById("wrongList");
 
-    const selectedChapter =
+    const selectedChapterID =
         document.getElementById("chapterSelect").value;
 
     const currentQuestion =
         originalQuestions.find(
-            q => q.chapter === selectedChapter
+            q => q.chapterID === selectedChapterID
         );
 
     const chapterID = currentQuestion.chapterID;
@@ -725,12 +1409,12 @@ function reviewWrongQuestions(){
     const shuffleEnabled =
         document.getElementById("shuffleToggle").checked;
 
-    const selectedChapter =
+    const selectedChapterID =
         document.getElementById("chapterSelect").value;
     
     const currentQuestion =
         originalQuestions.find(
-            q => q.chapter === selectedChapter
+            q => q.chapterID === selectedChapterID
         );
     
     const chapterID = currentQuestion.chapterID;
@@ -810,8 +1494,49 @@ originalQuestions.forEach((q, i) => {
     q.originalIndex = i;
 });
 
-populateChapterSelect();
-resetQuiz();
+function populateExamButtons() {
+  const container = document.getElementById("examButtons");
+  container.innerHTML = "";
+
+  exams.forEach(exam => {
+    const button = document.createElement("button");
+    button.type = "button";
+    const examTitle = document.createElement("span");
+    examTitle.textContent = exam.name;
+
+    // Get the human-readable chapter names from the question bank.
+    const chapterNames = exam.chapters.map(chapterID => {
+      const question = originalQuestions.find(q => q.chapterID === chapterID);
+      return question ? question.chapter : chapterID;
+    });
+
+    const chapterLabel = document.createElement("span");
+    chapterLabel.className = "exam-chapters";
+    chapterLabel.textContent = `(${chapterNames.join(", ")})`;
+
+    button.appendChild(examTitle);
+    button.appendChild(chapterLabel);
+    button.onclick = () => openQuizBank(exam.examID);
+    container.appendChild(button);
+  });
+}
+
+function openQuizBank(examID) {
+  selectedExamID = examID;
+  document.getElementById("homePage").style.display = "none";
+  document.getElementById("quizPage").style.display = "block";
+  populateChapterSelect();
+  resetQuiz();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function goHome() {
+  document.getElementById("quizPage").style.display = "none";
+  document.getElementById("homePage").style.display = "block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+populateExamButtons();
 </script>
 
 </body>
