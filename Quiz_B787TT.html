@@ -277,6 +277,154 @@ body.dark #questionGrid button.nav-wrong {
 
 .question { scroll-margin-top: 16px; }
 
+
+/* Movable LAZY answer button and panel */
+#lazyToggle {
+  /*display: none;
+  position: fixed;
+  left: 18px;
+  bottom: 86px;
+  z-index: 1102;
+  min-width: 76px;
+  min-height: 52px;
+  margin: 0;
+  padding: 11px 16px;
+  border: 1px solid #888;
+  border-radius: 14px;
+  background: #f3f3f3;
+  color: #111;
+  font-weight: 700;
+  box-shadow: 0 3px 12px rgba(0,0,0,.25);*/
+  position: fixed;
+  right: 20px;
+  bottom: 72px;
+  z-index: 1001;
+  margin: 0;
+  padding: 11px 14px;
+  border: 1px solid #888;
+  border-radius: 999px;
+  background: #f3f3f3;
+  color: #111;
+  box-shadow: 0 2px 8px rgba(0,0,0,.22);
+  font-size: .95rem;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+#lazyToggle.lazy-enabled {
+  display: block;
+}
+
+#lazyToggle[hidden] {
+  display: none !important;
+}
+#lazyToggle:active { cursor: grabbing; }
+
+#lazyPanel {
+  position: fixed;
+  z-index: 1101;
+  display: block;
+  box-sizing: border-box;
+  width: min(300px, calc(100vw - 60px));
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid #999;
+  border-radius: 15px;
+  background: #fff;
+  color: #111;
+  box-shadow: 0 5px 22px rgba(0,0,0,.3);
+}
+#lazyPanel[hidden] { display: none !important; }
+#lazyQuestionTitle {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+  line-height: 1.35;
+  text-align: center;
+}
+#lazyAnswerButtons {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+#lazyAnswerButtons button {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 9px;
+  border: 1px solid #999;
+  border-radius: 10px;
+  background: #f4f4f4;
+  color: #111;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+#lazyAnswerButtons button.lazy-selected {
+  outline: 3px solid #3977b8;
+  outline-offset: 1px;
+  background: #e4effb;
+}
+#lazyAnswerButtons button.lazy-correct {
+  background: #d6f5d6;
+  border: 2px solid #2e7d32;
+  color: #174d1a;
+}
+#lazyAnswerButtons button.lazy-wrong {
+  background: #f8d7da;
+  border: 2px dashed #c62828;
+  color: #8b1717;
+}
+#lazyAnswerButtons button:disabled { opacity: .75; }
+#lazyNavigation {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+#lazyNavigation button {
+  min-height: 46px;
+  margin: 0;
+  border-radius: 9px;
+  font-weight: 700;
+}
+#lazyNavigation button:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+}
+body.dark #lazyPanel {
+  background: #202020;
+  color: #eee;
+  border-color: #666;
+}
+
+body.dark #lazyToggle {
+    background: #333;
+    color: #fff;
+    border-color: #777;
+    /*box-shadow: 0 3px 12px rgba(0,0,0,.5);*/
+}
+
+body.dark #lazyAnswerButtons button {
+  background: #333;
+  color: #eee;
+  border-color: #777;
+}
+body.dark #lazyAnswerButtons button.lazy-selected {
+  background: #20364b;
+  border-color: #6da8e0;
+}
+body.dark #lazyAnswerButtons button.lazy-correct {
+  background: #234d23;
+  color: #eaffea;
+  border-color: #4caf50;
+}
+body.dark #lazyAnswerButtons button.lazy-wrong {
+  background: #5a1e1e;
+  color: #ffeaea;
+  border-color: #f44336;
+}
+
 @media (max-width: 480px) {
   #questionNavigatorToggle { right: 14px; bottom: 76px; }
   #questionNavigator { right: 14px; bottom: 132px; width: min(280px, calc(100vw - 28px)); }
@@ -393,6 +541,11 @@ button {
     Dark mode
   </label>
 
+  <label>
+    <input type="checkbox" id="lazyButtonToggle" onchange="setLazyButtonEnabled(this.checked)">
+    Enable LAZY button
+  </label>
+
   <button onclick="resetQuiz()">Reset Quiz</button>
 
   
@@ -443,6 +596,17 @@ Clear history
 </button>
 <button id="topBtn" onclick="scrollToTop()">⬆ Top</button>
 
+<!-- Movable LAZY answer/navigation panel -->
+<div id="lazyPanel" hidden>
+  <h3 id="lazyQuestionTitle">Question #1 of 1</h3>
+  <div id="lazyAnswerButtons"></div>
+  <div id="lazyNavigation">
+    <button id="lazyPrev" type="button" onclick="moveLazyQuestion(-1)">← Prev</button>
+    <button id="lazyNext" type="button" onclick="moveLazyQuestion(1)">Next →</button>
+  </div>
+</div>
+<button id="lazyToggle" type="button" aria-expanded="false">LAZY</button>
+
 <p id="score"></p>
 
 </div> <!-- end quizPage -->
@@ -457,7 +621,8 @@ const exams = [
   { examID: "EXAM_1", name: "Exam 1", chapters: ["ATA_00_VS", "ATA_31_VS", "ATA_42_VS", "ATA_45_VS", "ATA_46_VS"] },
   { examID: "EXAM_2", name: "Exam 2", chapters: ["ATA_22_VS", "ATA_23_VS", "ATA_24_VS", "ATA_34_VS"] },
   { examID: "EXAM_3", name: "Exam 3", chapters: ["ATA_27_VS", "ATA_29_VS", "ATA_32_VS", "ATA_33_VS", "ATA_44_VS"] },
-  { examID: "EXAM_4", name: "Exam 3 NEW", chapters: ["ATA_29_VS", "ATA_33_VS","ATA_44_VS", "ATA_70_VS"] }
+  { examID: "EXAM_4", name: "Exam 3 NEW", chapters: ["ATA_29_VS", "ATA_33_VS","ATA_44_VS", "ATA_70_VS"] },
+  { examID: "EXAM_5", name: "Exam 4", chapters: ["ATA_21_VS", "ATA_26_VS","ATA_47_VS", "ATA_49_VS"] },
 ];
 
 let selectedExamID = null;
@@ -1517,6 +1682,285 @@ const originalQuestions = [
 {chapterID:"ATA_70_VS",questionID:164,chapter:"ATA 70",q:"164. What following statement is correct for TR Sleeves?",options:["Their movements are synchronized by a flex-shaft","Their movements are independently","Their movements are synchronized because controlled by the same HCU","It holds the inner section of the T/R cowl to the core of the fan case"],answer:0},
 {chapterID:"ATA_70_VS",questionID:165,chapter:"ATA 70",q:"165. What is purpose of the DMS sensor?",options:["Debris monitoring system","Captures and measures the size of ferrous particles","Captures ferrous particles","Measures the size of the ferrous particles"],answer:1},
 
+{chapterID:"ATA_21_VS",questionID:1,chapter:"ATA 21",q:"1. 02 PECS loops are used to cool:",options:["Power electronics equipment and motor controllers","ICS SCU","Both a and b"],answer:2},
+{chapterID:"ATA_21_VS",questionID:2,chapter:"ATA 21",q:"2. A High Efficiency Particulate Air (HEPA) filter removes fine particles from the air pulled in through it:",options:["By the upper and lower recirculation fan","By the upper recirculation fan.","By the lower recirculation fan"],answer:1},
+{chapterID:"ATA_21_VS",questionID:3,chapter:"ATA 21",q:"3. AFT and BULK cargo compartment temperature is usually controlled to",options:["27oC","21oC","18oC"],answer:1},
+{chapterID:"ATA_21_VS",questionID:4,chapter:"ATA 21",q:"4. Alternate Ventilation system for 787-9 uses:",options:["AVS inlet door","02 outflow valves","Either of the above"],answer:1},
+{chapterID:"ATA_21_VS",questionID:5,chapter:"ATA 21",q:"5. Boeing mmel permits dispatch with a lower recirculation fan inoperative provided:",options:["Fan is deactivated and air conditioning packs operate normally.","Fan is deactivated and air conditioning packs operate normally and at least 2 cabin air compressors operate normally.","Fan is deactivated and air conditioning packs operate normally and at least 3 cabin air compressors operate normally."],answer:2},
+{chapterID:"ATA_21_VS",questionID:6,chapter:"ATA 21",q:"6. Compact mixer:",options:["Receives chilled air from the lower recirculation heat exchanger.","Receives trim air from the trim air pressure regulator valve.","Sends air mixed with trim air to the plenum/manifold."],answer:0},
+{chapterID:"ATA_21_VS",questionID:7,chapter:"ATA 21",q:"7. Crew rest and flight attendant rest conditioning air come from:",options:["Flight deck zone.","Trim air","Zone D distribution system air."],answer:2},
+{chapterID:"ATA_21_VS",questionID:8,chapter:"ATA 21",q:"8. During engine start (MES) the ram fan is controlled by",options:["Ram fan MC.","The CMSC.","RPDU."],answer:0},
+{chapterID:"ATA_21_VS",questionID:9,chapter:"ATA 21",q:"9. During usual airborne conditions,",options:["Only the outboard CACs operate.","All CACs operate.","Only the inboard CACs operate."],answer:1},
+{chapterID:"ATA_21_VS",questionID:10,chapter:"ATA 21",q:"10. During walk around, you see heat coming out at forward outflow valve:",options:["FWD EE cooling exhaust is malfunction","FWD EE cooling system inop","This is normal due to FWD EE cooling exhaust overboard exhaust valve open"],answer:2},
+{chapterID:"ATA_21_VS",questionID:11,chapter:"ATA 21",q:"11. Each pump package has 2 pumps that are:",options:["Two pump operates.","One pump operates and the other is back-up.","One pump operates and the other is standby."],answer:1},
+{chapterID:"ATA_21_VS",questionID:12,chapter:"ATA 21",q:"12. EE cooling system detect smoke condition when",options:["There is smoke in the compartment","There is an overheat condition (over 100oC)","Both a and b"],answer:2},
+{chapterID:"ATA_21_VS",questionID:13,chapter:"ATA 21",q:"13. EE cooling systems normally use",options:["01 supply fan and 01 exhaust fan","02 supply fan and 01 exhaust fan","01 supply fan and 02 exhaust fan"],answer:0},
+{chapterID:"ATA_21_VS",questionID:14,chapter:"ATA 21",q:"14. FCAC CRU use___ to cool air flow:",options:["R134","BMS 3-42","Water"],answer:0},
+{chapterID:"ATA_21_VS",questionID:15,chapter:"ATA 21",q:"15. FCAC pump package is located in:",options:["RH wheel well","LH wheel well","RH ECS bay"],answer:2},
+{chapterID:"ATA_21_VS",questionID:16,chapter:"ATA 21",q:"16. Flight deck air is supplied usually thru",options:["Boost fan","Compact mixer","Plenum manifold"],answer:1},
+{chapterID:"ATA_21_VS",questionID:17,chapter:"ATA 21",q:"17. Fluid cooling systems for the 787 are:",options:["Power Electronics Cooling System (PECS) or Integrated Cooling System (ICS).","Power Electronics Cooling System (PECS) and Forward Cargo Air Conditioning(FCAC)","Integrated Cooling System (ICS) and Forward Cargo Air Conditioning (FCAC)"],answer:0},
+{chapterID:"ATA_21_VS",questionID:18,chapter:"ATA 21",q:"18. For 787-9, how many have air supply inlets and outlets?",options:["It has 2 air supply inlets and 2 outlets. There is one inlet from each pack and the outlets divide into 2 ducts.","It has 1 air supply inlets and 2 outlets. There is one only inlet from right pack and the outlets divide into 2 ducts","It has 3 air supply inlets and 2 outlets. There is one inlet from each pack and the third inlet to the plenum/manifold is the duct from the alternate ventilation system (avs)."],answer:0},
+{chapterID:"ATA_21_VS",questionID:19,chapter:"ATA 21",q:"19. For the non-normal condition during pack operation if the ACM speed is less than 6000 rpm for 90 seconds. What does the PCU control valve?",options:["The PCU opens the valve","The PCU closes the valve","The PCU closes the valve opposite"],answer:1},
+{chapterID:"ATA_21_VS",questionID:20,chapter:"ATA 21",q:"20. Galley heater is controlled by:",options:["The control switches in the galleys.","The cabin attendant panel (CAP).","The control switches in the flight deck."],answer:1},
+{chapterID:"ATA_21_VS",questionID:21,chapter:"ATA 21",q:"21. Galleys are cooled by ICS",options:["GCUs","SCUs","PECS"],answer:0},
+{chapterID:"ATA_21_VS",questionID:22,chapter:"ATA 21",q:"22. How does the channel of a PCU operate?",options:["One channel operates and one channel for backup","Only one channel operates at a time","Both channel operates at a time"],answer:1},
+{chapterID:"ATA_21_VS",questionID:23,chapter:"ATA 21",q:"23. How does the ram fan operate?",options:["Only on the ground to pull external air in through the heat exchangers.","In the air or airspeed more than 60 knots.","High speed on the ground and low speed in the air."],answer:2},
+{chapterID:"ATA_21_VS",questionID:24,chapter:"ATA 21",q:"24. How is temperature selection range of the Overhead Flight Crew Rest (OFCR)?",options:["The temperature selection range is 60oF to 85oF (17oC to 29oC).","The temperature selection range is 65oF to 85oF (18oC to 29oC).","The temperature selection range is 70oF to 85oF (20oC to 29oC)."],answer:1},
+{chapterID:"ATA_21_VS",questionID:25,chapter:"ATA 21",q:"25. How long does hepa-aps air filter take to replace/discard?",options:["Discard the lower recirculation fan hepa- aps air filter every 4000 flight hours","Discard the lower recirculation fan hepa- aps air filter every 2000 flight hours","Discard the lower recirculation fan hepa- aps air filter every 3000 flight hours"],answer:2},
+{chapterID:"ATA_21_VS",questionID:26,chapter:"ATA 21",q:"26. How long does Overhead Flight Crew Rest (OFCR) humidifier pad take to replaced/discard?",options:["every 2000 flight hours","every 4000 flight hours","every 5000 flight hours"],answer:1},
+{chapterID:"ATA_21_VS",questionID:27,chapter:"ATA 21",q:"27. How many are there in the dual sensor loops in the pack bay and the Nitrogen Generation System (NGS) bay?",options:["There are 4 dual sensor loops in the areas","There are 5 dual sensor loops in the areas","There are 6 dual sensor loops in the areas"],answer:1},
+{chapterID:"ATA_21_VS",questionID:28,chapter:"ATA 21",q:"28. How many CAC are there each pack in the ECS bays?",options:["There are 4 CACs for each pack in the ECS bays.","There are 2 CACs for each pack in the ECS bays.","There are 1 CAC for each pack in the ECS bays."],answer:1},
+{chapterID:"ATA_21_VS",questionID:29,chapter:"ATA 21",q:"29. How many channel are there in the condenser?",options:["Primary and direct","Primary and backup.","Primary and secondary"],answer:2},
+{chapterID:"ATA_21_VS",questionID:30,chapter:"ATA 21",q:"30. How many channel is the PCU?",options:["Each pcu has 1 channel","Each pcu has 2 channels","PCU has 2 channels"],answer:1},
+{chapterID:"ATA_21_VS",questionID:31,chapter:"ATA 21",q:"31. How many components can control RAM AIR FAN",options:["RAF Motor controller and Overide Motor Controler","CMSCs and Overide Motor Controler","CMSCs and RAF Motor Controller"],answer:0},
+{chapterID:"ATA_21_VS",questionID:32,chapter:"ATA 21",q:"32. How many flight hours to replace/discard galley ventilation filters ?",options:["Discard the galley ventilation filters every 5000 flight hours.","Discard the galley ventilation filters every 6000 flight hours.","Discard the galley ventilation filters every 7000 flight hours."],answer:1},
+{chapterID:"ATA_21_VS",questionID:33,chapter:"ATA 21",q:"33. How many loops is on aircraft?",options:["4","3","2"],answer:2},
+{chapterID:"ATA_21_VS",questionID:34,chapter:"ATA 21",q:"34. How many modes is the Economy Cooling Valve (ECV)?",options:["The ECV has 2 non-normal modes of operation","The ECV has 2 stby-normal modes of operation","The ECV has 2 alternate-normal modes of operation"],answer:0},
+{chapterID:"ATA_21_VS",questionID:35,chapter:"ATA 21",q:"35. How many ODS sensor loops are there in each ECS bay",options:["1","2","5"],answer:1},
+{chapterID:"ATA_21_VS",questionID:36,chapter:"ATA 21",q:"36. How many part is in the GCU?",options:["The GCU has 1 primary part, a fan module.","The GCU has 3 primary parts, a fan module and a heat exchanger module and fan.","The GCU has 2 primary parts, a fan module and a heat exchanger module."],answer:2},
+{chapterID:"ATA_21_VS",questionID:37,chapter:"ATA 21",q:"37. How many positions are there of the CAC deflector door?",options:["2 (open and closed).","1 (always open to prevent FOD).","3 (closed, partially deployed and fully deployed)."],answer:2},
+{chapterID:"ATA_21_VS",questionID:38,chapter:"ATA 21",q:"38. How many SCU is on aircraft?",options:["4 supplemental cooling units","6 supplemental cooling units","2 supplemental cooling units"],answer:0},
+{chapterID:"ATA_21_VS",questionID:39,chapter:"ATA 21",q:"39. How many section are there in the ACM?",options:["The ACM has 2 sections","The ACM has 3 sections","The ACM has 4 sections"],answer:1},
+{chapterID:"ATA_21_VS",questionID:40,chapter:"ATA 21",q:"40. How many sensor are in each of the two pecs systems?",options:["1","2","3"],answer:0},
+{chapterID:"ATA_21_VS",questionID:41,chapter:"ATA 21",q:"41. How many trim valves are in the aircraft?",options:["There are 4 trim valves: 1 controls air to the flight deck and 3 control air to the passenger cabin","There are 3 trim valves: 1 controls air to the flight deck and 2 control air to the passenger cabin.","There are 2 trim valves: 1 controls air to the flight deck and 1 control air to the passenger cabin"],answer:1},
+{chapterID:"ATA_21_VS",questionID:42,chapter:"ATA 21",q:"42. How many volts does the scu compressor motor controller use?",options:["235v ac to control the speed and operation of the scu.","115v ac to control the speed and operation of the scu.","270v ac to control the speed and operation of the scu."],answer:0},
+{chapterID:"ATA_21_VS",questionID:43,chapter:"ATA 21",q:"43. How many ways to control the Out Flow Valve",options:["MAN and AUTO","Only AUTO","Only MAN"],answer:0},
+{chapterID:"ATA_21_VS",questionID:44,chapter:"ATA 21",q:"44. How many zonal dryers are on the aircraft?",options:["These are the 2 zonal dryers: 1 FWD and 1 AFT","These are the 3 zonal dryers: 2 FWD and 1AFT","These are the 4 zonal dryers: 2 FWD and 2 AFT"],answer:0},
+{chapterID:"ATA_21_VS",questionID:45,chapter:"ATA 21",q:"45. How many zone air temperature sensors are there in cabin?",options:["6","4","5"],answer:0},
+{chapterID:"ATA_21_VS",questionID:46,chapter:"ATA 21",q:"46. How the Pack Control Unit control the actuator of deflector door?",options:["The PCU uses the LVDT of deflector door to calculate actuator door","The PCU uses airplane data from the CSS to calculate actuator control","The PCU uses the position of sensor to calculate actuator control"],answer:1},
+{chapterID:"ATA_21_VS",questionID:47,chapter:"ATA 21",q:"47. How to control the temperature in the occupied areas:",options:["There is an interface with the trim air system.","It makes the trim air mix with the cool air.","There is an interface with the trim air system and it makes the trim air mix with the cool air."],answer:2},
+{chapterID:"ATA_21_VS",questionID:48,chapter:"ATA 21",q:"48. How to dispatch the airplane with a CAC inoperative",options:["The relative CBs pulled.","Use special function in CMCF to lock off the CAC.","Use MISC SYSTEM CTRLS (MSC) to lock off the affected CAC."],answer:2},
+{chapterID:"ATA_21_VS",questionID:49,chapter:"ATA 21",q:"49. How to increase the temperature of the air at the CAC outlet during operations in cold ambient temperature?",options:["The deflector door move to fully open position","The PCU controls the VDH to change temperature of the CAC output air","The CAC add heat valve (AHV) opens to put warm air into the inlet of CAC."],answer:2},
+{chapterID:"ATA_21_VS",questionID:50,chapter:"ATA 21",q:"50. Humidification systems are equipped for",options:["Flight deck only","All airplane zones","Flight deck and crew rest areas"],answer:2},
+{chapterID:"ATA_21_VS",questionID:51,chapter:"ATA 21",q:"51. ICS SCUs are located in",options:["Aft cargo compartment","Forward cargo compartment","Bulk cargo compartment"],answer:2},
+{chapterID:"ATA_21_VS",questionID:52,chapter:"ATA 21",q:"52. If the PCU fails and causes an overheat condition, the p5 pack switch can send a shutdown signal to the CMSC. How do the shutdown signal transmit to CMSC?",options:["horizontally","Vertically","Directly"],answer:2},
+{chapterID:"ATA_21_VS",questionID:53,chapter:"ATA 21",q:"53. In standby operating mode, when air flow automatically bypasses parts of the pack because of a defective condition:",options:["Advisory message “STDBY MODE L(R)” shows.","Advisory message “PACK MODE L(R)” shows.","Advisory message “STDBY COOLING MODE L(R)” shows."],answer:1},
+{chapterID:"ATA_21_VS",questionID:54,chapter:"ATA 21",q:"54. In the heat exchanger only cooling mode:what is the happened?",options:["The Economy Cooling Valve (ECV) and ACM Bypass Valve (ABV) close","The Economy Cooling Valve (ECV) close and ACM Bypass Valve (ABV) open","The Economy Cooling Valve (ECV) and ACM Bypass Valve (ABV) open"],answer:2},
+{chapterID:"ATA_21_VS",questionID:55,chapter:"ATA 21",q:"55. Is it allowed to simultaneously supply Pack and LP GROUND cart?",options:["Yes, if only one pack supplies or during long stop in a hot airfield.","Yes, if a cabin door or both over flow valves are kept open.","No, system damage may resulted"],answer:2},
+{chapterID:"ATA_21_VS",questionID:56,chapter:"ATA 21",q:"56. Is there any different between ram fan operating on the ground and in the air?",options:["Ram fan control is different for normal ground operations and normal flight operations.","Ram fan control is same for normal ground operations and normal flight operations","Ram fan control is different for normal ground operations and normal flight operations but speed no change"],answer:0},
+{chapterID:"ATA_21_VS",questionID:57,chapter:"ATA 21",q:"57. On ground with APU operation, how do the CACs operate?",options:["All CACs operate.","LH inboard and right outboard CACs operate.","Inboard CACs operate."],answer:2},
+{chapterID:"ATA_21_VS",questionID:58,chapter:"ATA 21",q:"58. On the ground during usual APU operations:",options:["Only the inboard left CAC operates","All CACs operate.","Only the inboard CACs operate."],answer:2},
+{chapterID:"ATA_21_VS",questionID:59,chapter:"ATA 21",q:"59. OVBD exhaust valve of Aft EE cooling system is located",options:["In the cargo compartment","On fuselage skin","In the EE compartment"],answer:1},
+{chapterID:"ATA_21_VS",questionID:60,chapter:"ATA 21",q:"60. Pack outlet temperature is controlled by",options:["The ACM bypass valve (ABV), low limit valve (LLV) and economy cooling valve (ECV).","The ACM bypass valve (ABV), low limit valve (LLV) and heat exchangers.","The ACM bypass valve (ABV), low limit valve (LLV) and ram air inlet, outlet doors."],answer:2},
+{chapterID:"ATA_21_VS",questionID:61,chapter:"ATA 21",q:"61. PECS components",options:["Operate ONLY automatically","Can be controlled from cockpit by switches on P5 panel","Can be turned on using CMCF SPECIAL function"],answer:2},
+{chapterID:"ATA_21_VS",questionID:62,chapter:"ATA 21",q:"62. PECS heat exchanger is",options:["Part of heat exchanger assembly in ECS bay","A separate heat exchanger in ECS bay","A heat exchanger in side pump package"],answer:0},
+{chapterID:"ATA_21_VS",questionID:63,chapter:"ATA 21",q:"63. PECS Liquid ICS and SCU Supply SOV closed when",options:["CCS senses a leak in the ICS/SCU loop.","CCS senses a leak in the PECS heat exchanger area.","After main engine start"],answer:0},
+{chapterID:"ATA_21_VS",questionID:64,chapter:"ATA 21",q:"64. PECS liquid is",options:["BMS 3-42","R134","Skydrol Hi-jet V"],answer:0},
+{chapterID:"ATA_21_VS",questionID:65,chapter:"ATA 21",q:"65. Pressurization system is controlled by",options:["Software in CCS","VCU","CCR"],answer:1},
+{chapterID:"ATA_21_VS",questionID:66,chapter:"ATA 21",q:"66. Purpose of Deflector Door?",options:["Prevent FOD or Nose Gear water spray into the CACs while the airplane is on ground","Control Airflow in to CAC","Supply air in to the CAC"],answer:0},
+{chapterID:"ATA_21_VS",questionID:67,chapter:"ATA 21",q:"67. Supply conditioned air to the airplane with a Ground air source:",options:["Make sure the FWD and AFT outflow valves are open and at least one passengers entry door is open.","Make sure that the lower recirculation fans to OFF and the cooling packs are off.","Make sure that there is an exit for conditioned air in the airplane fuselage, lower recirculation fans and packs are off."],answer:2},
+{chapterID:"ATA_21_VS",questionID:68,chapter:"ATA 21",q:"68. Temperature display of OFAR shows:",options:["Current ambient air temperature in degrees C (celsius).","Current ambient air temperature in degrees F (fahrenheit).","Current ambient air temperature in degrees F or C. It changes the display from fahrenheit to celsius"],answer:2},
+{chapterID:"ATA_21_VS",questionID:69,chapter:"ATA 21",q:"69. The air cycle machine bypass valve (ABV) opens to",options:["Control Tthe temperature of the pack air to the secondary (cooling) channel of the condenser above 10C (340F).","Bypass the condenser and T1 turbine section, let air go directly to the T2 turbine.","Bypass the ACM if the ACM fails."],answer:2},
+{chapterID:"ATA_21_VS",questionID:70,chapter:"ATA 21",q:"70. The Alternate Ventilation System (AVS) automatically operation",options:["Engine start (MES)","Both outflow valves fail.","Both packs fail."],answer:2},
+{chapterID:"ATA_21_VS",questionID:71,chapter:"ATA 21",q:"71. The boeing mmel permits dispatch with two cac inlet deflector doors inoperative provided:",options:["Door is deactivated in partially deployed (pre-position) position.","Door is deactivated in retracted position.","Door is deactivated in fully deployed poition."],answer:1},
+{chapterID:"ATA_21_VS",questionID:72,chapter:"ATA 21",q:"72. The CAC secondary (back up) surge margin control is",options:["The variable diffuser actuators (VDA)","The Add Heat Valve (AHV).","The CMSCs."],answer:1},
+{chapterID:"ATA_21_VS",questionID:73,chapter:"ATA 21",q:"73. The ccs controls the electrical power to the heater for these conditions:",options:["heater power is on normally for ambient temperature less than 45oF and heater power is off when on ground and ambient temperature more than 55oF.","Heater power is on normally for ambient temperature less than 40oF.","Heater power is on normally for ambient temperature less than 45oF and heater power is off when on ground and ambient temperature more than 50oF."],answer:0},
+{chapterID:"ATA_21_VS",questionID:74,chapter:"ATA 21",q:"74. The economy cooling valve (ECV) opens at high altitude to",options:["The temperature of the pack air to the secondary (cooling) channel of the condenser above 10C (340F).","Bypass the condenser and T1 turbine section, let air go directly to the T2 turbine.","Bypass the ACM if the ACM fails."],answer:1},
+{chapterID:"ATA_21_VS",questionID:75,chapter:"ATA 21",q:"75. The Economy Cooling Valve opens at high altitude to",options:["Decrease the power needs","Let air flow thru condenser","Increase pack outlet temperature"],answer:0},
+{chapterID:"ATA_21_VS",questionID:76,chapter:"ATA 21",q:"76. The ECV goes to full closed for one of these conditions:",options:["The ACM speed is less than 6000 rpm for 10 seconds","The 2 secondary heat exchanger outlet temperature sensors fail","Airplane altitude is more than 29,000 feet"],answer:1},
+{chapterID:"ATA_21_VS",questionID:77,chapter:"ATA 21",q:"77. The flight attendants can set the target temperature more than or less than the master temperature:",options:["± 70C.","± 50C.","± 30C."],answer:2},
+{chapterID:"ATA_21_VS",questionID:78,chapter:"ATA 21",q:"78. The inlet air to the ofar supply sov comes from these devices, which is the sequence:",options:["In-line heater to humidifier and then to temperature sensor.","In-line heater to temperature sensor and then to humidifier.","Temperature sensor to in-line heater and then to humidifier."],answer:1},
+{chapterID:"ATA_21_VS",questionID:79,chapter:"ATA 21",q:"79. The L/R PECS loops are used to cool",options:["GCU","FCAC","CMSC"],answer:2},
+{chapterID:"ATA_21_VS",questionID:80,chapter:"ATA 21",q:"80. The low limit valve (LLV) opens to control",options:["The temperature of the pack air to the secondary (cooling) channel of the condenser above 10C (340F).","Bypass the condenser and T1 turbine section, let air go directly to the T2 turbine.","Bypass the ACM if the ACM fails."],answer:0},
+{chapterID:"ATA_21_VS",questionID:81,chapter:"ATA 21",q:"81. The lower recirculation air high flow shutoff valve (HFSOV) closes",options:["Automatically to prevent loss of cabin pressure because of downstream break in the lower recirculation ducts.","when the pack control unit (PCU) senses lower recirculation air flow is too much for correct compact mixer operation.","To Decreases the electrical load of the air conditioning system"],answer:0},
+{chapterID:"ATA_21_VS",questionID:82,chapter:"ATA 21",q:"82. The lower recirculation air high flow shutoff valve (HFSOV) closes when",options:["A sudden decrease in cabin pressure.","A sudden increase in cabin pressure.","A sudden broken lower recirculation fan."],answer:0},
+{chapterID:"ATA_21_VS",questionID:83,chapter:"ATA 21",q:"83. The Pack Control Unit (PCU) and ccs control the 3 pack modes. What is the mode ?",options:["Pack control cooling mode, condenser bypass mode, economy cooling mode","Only cooling mode, condenser bypass mode, heat exchanger economy cooling mode.","PCU cooling mode, condenser bypass mode, economy cooling mode."],answer:1},
+{chapterID:"ATA_21_VS",questionID:84,chapter:"ATA 21",q:"84. The Pack Control Unit (PCU) causes the ECV to open during normal operation when:",options:["The economy cooling mode occurs in flight","The economy cooling mode occurs in flight and ground.","The economy cooling mode occurs in ground"],answer:0},
+{chapterID:"ATA_21_VS",questionID:85,chapter:"ATA 21",q:"85. The pack control unit (PCU) controls the fan operation through",options:["CMSC.","RFMC.","CMSC or RFMC."],answer:2},
+{chapterID:"ATA_21_VS",questionID:86,chapter:"ATA 21",q:"86. The PCU causes the ram fan motor controller to operate the ram air fan when",options:["There is no CMSC power source to operate the ram air fan.","Ground operations with ambient temperature more than 300F.","PECS cooling fluid temperature less than 1550F."],answer:0},
+{chapterID:"ATA_21_VS",questionID:87,chapter:"ATA 21",q:"87. The PCU causes the RFMC to operate the ram air fan for one of these conditions:",options:["Airplane in the air, PECS cooling fluid temperature more than 155oF, ground operations with ambient temperature less than 30oF, airplane power comes from one or 2 external power sources, there is no CMSC power source to operate the ram air fan, main engine start (mes) occurs.","Airplane in the air, PECS cooling fluid temperature more than 155oF, ground operations with ambient temperature less than 30oF, airplane power comes from one external power sources, there is CMSC power source to operate the ram air fan, main engine start (mes) occurs","Airplane in the air, PECS cooling fluid temperature more than 155oF, ground operations with ambient temperature less than 30oF, airplane power comes from one or 2 external power sources"],answer:0},
+{chapterID:"ATA_21_VS",questionID:88,chapter:"ATA 21",q:"88. The positive pressure relief valve opens when cabin air pressure:",options:["Is lower than ambient pressure by a set value","Is differential to the remote sensor unit sense port by 8.95 psi","Is higher than ambient pressure by a set value"],answer:2},
+{chapterID:"ATA_21_VS",questionID:89,chapter:"ATA 21",q:"89. The purpose of Low Limit Valve (LLV) is to:",options:["Prevent ice in the condenser","Control Pack air outlet temperature","Air flow thru ACM"],answer:0},
+{chapterID:"ATA_21_VS",questionID:90,chapter:"ATA 21",q:"90. The purpose of Zonal Dryers is to send moisture air:",options:["Back to crown area","To mix bay area","To distribution ducts"],answer:1},
+{chapterID:"ATA_21_VS",questionID:91,chapter:"ATA 21",q:"91. The ram air fan check valve is open:",options:["By the PCU.","By the air pressure caused by airplane movement in the air.","On the ground to let ram air flow through the heat exchangers."],answer:1},
+{chapterID:"ATA_21_VS",questionID:92,chapter:"ATA 21",q:"92. The remote sensors of pressurization system are located:",options:["On the VCU face","In the EE compartment","In PAX cabin"],answer:1},
+{chapterID:"ATA_21_VS",questionID:93,chapter:"ATA 21",q:"93. The retracted position occurs on the ground:",options:["1 engine is on and at more than 50 percent n2 and on the ground","When the ambient temperature is more than 93oF (34oC)","When the ambient temperature is more than 95oF (35oC) and on the ground"],answer:2},
+{chapterID:"ATA_21_VS",questionID:94,chapter:"ATA 21",q:"94. The trim air pressure regulator valve control the pressure of the trim air",options:["5 psi more than the cabin pressure.","2 psi more than the cabin pressure.","7 psi more than the cabin pressure."],answer:0},
+{chapterID:"ATA_21_VS",questionID:95,chapter:"ATA 21",q:"95. The upper recirculation fan removes air from the passenger cabin crown area and sends it to",options:["The cabin distribution ducts.","The mix bay area","The compact mixer"],answer:0},
+{chapterID:"ATA_21_VS",questionID:96,chapter:"ATA 21",q:"96. The zonal dryer sends air into",options:["The crown area and the mix bay.","The cabin air distribution system.","The compact mixer"],answer:0},
+{chapterID:"ATA_21_VS",questionID:97,chapter:"ATA 21",q:"97. There are ____ CACs per ECS bay and normally on ground ____ CACs operates",options:["02 and 01","04 and 02","02 and 02"],answer:0},
+{chapterID:"ATA_21_VS",questionID:98,chapter:"ATA 21",q:"98. There are ____ lav/gal ventilation fans",options:["1","2","3"],answer:1},
+{chapterID:"ATA_21_VS",questionID:99,chapter:"ATA 21",q:"99. There are ____ lower recirculation fans at each ECS bay",options:["2","1","None"],answer:1},
+{chapterID:"ATA_21_VS",questionID:100,chapter:"ATA 21",q:"100. Two ICS pumps on ICS pump package operate:",options:["At the same time","Pump 1 is the primary pump and operates until it fails.","Only one pump at the time and change after landing"],answer:2},
+{chapterID:"ATA_21_VS",questionID:101,chapter:"ATA 21",q:"101. Two lavatory/galley ventilation fans operate:",options:["At the same time","In sequence and change after landing","Fan 1 is the primary fan and operates until it fails."],answer:2},
+{chapterID:"ATA_21_VS",questionID:102,chapter:"ATA 21",q:"102. Two PECS pumps on PECS pump package operate:",options:["At the same time","Pump 1 is the primary pump and operates until it fails.","Only one pump at the time and change after landing"],answer:2},
+{chapterID:"ATA_21_VS",questionID:103,chapter:"ATA 21",q:"103. Upper recirculation fan heat exchanger is equipped for",options:["787-8","787-9","Both a and b"],answer:1},
+{chapterID:"ATA_21_VS",questionID:104,chapter:"ATA 21",q:"104. What are purpose of the Variable Diffuser Actuator of CAC?",options:["Control CAC efficiency only.","Control the temperature and pressure of CAC output air.","Control CAC efficiency and decrease surge effects."],answer:2},
+{chapterID:"ATA_21_VS",questionID:105,chapter:"ATA 21",q:"105. What are the components to control CAC surge?",options:["AHV","VDA","Both a and b"],answer:2},
+{chapterID:"ATA_21_VS",questionID:106,chapter:"ATA 21",q:"106. What control ram air fan when airplane power by external power?",options:["Common Computing Resource (CCR)","Ram Fan Motor Controller (RFMC)","Common Motor Start Controller (CMSC)"],answer:1},
+{chapterID:"ATA_21_VS",questionID:107,chapter:"ATA 21",q:"107. What control Zonal Dryer?",options:["Common Computing Resource (CCR)","Pack Control Unit (PCU)","Cabin Services System Controller (CSSC)"],answer:0},
+{chapterID:"ATA_21_VS",questionID:108,chapter:"ATA 21",q:"108. What does control of the trim air pressure regulator valve?",options:["Trim air pressure sensor","CAC","PCU"],answer:2},
+{chapterID:"ATA_21_VS",questionID:109,chapter:"ATA 21",q:"109. What does control the CAC speed?",options:["PCU.","CMSC.","CCR."],answer:1},
+{chapterID:"ATA_21_VS",questionID:110,chapter:"ATA 21",q:"110. What does control the operation of the CACs?",options:["Hosted software in CCRs.","CCS.","PCU."],answer:2},
+{chapterID:"ATA_21_VS",questionID:111,chapter:"ATA 21",q:"111. What does control the operation of the ICS Pump Package?",options:["Common Core System (CCS).","Pack Control Unit (PCU).","Cabin Service System Controller (CSSC)."],answer:0},
+{chapterID:"ATA_21_VS",questionID:112,chapter:"ATA 21",q:"112. What does control the operation of the lower recirculation air High Flow Shutoff Valve (HFSOV)?",options:["Common Core System (CCS)","Pack Control Unit (PCU)","It self-control"],answer:2},
+{chapterID:"ATA_21_VS",questionID:113,chapter:"ATA 21",q:"113. What does control the ram fan ctrl?",options:["Control data goes to the ram fan motor controllers.","Control data goes to the ram fan motor controllers or Common Motor Start Controllers (CMSC).","Common Motor Start Controllers (CMSC)."],answer:1},
+{chapterID:"ATA_21_VS",questionID:114,chapter:"ATA 21",q:"114. What does In-line duct heaters controlled by the CCS",options:["Shoulder heaters","Door heaters","Galley heaters"],answer:2},
+{chapterID:"ATA_21_VS",questionID:115,chapter:"ATA 21",q:"115. What does the coolant fluid use?",options:["The coolant fluid is bms 3-47","The coolant fluid is bms 3-42","The coolant fluid is bms 3-45"],answer:1},
+{chapterID:"ATA_21_VS",questionID:116,chapter:"ATA 21",q:"116. What does the PCU use cac data for?",options:["The PCU uses this cac data to calculate the air flow through the cac: inlet and outlet pressure, outlet temperature, flow, speed, compressor characteristics","The PCU uses this cac data to calculate the air flow through the cac: inlet and outlet pressure, outlet temperature, flow","The PCU uses this cac data to calculate the air flow through the cac: inlet and outlet pressure, outlet temperature, flow, compressor characteristics."],answer:2},
+{chapterID:"ATA_21_VS",questionID:117,chapter:"ATA 21",q:"117. What does the position of the diverter valve in the GCU heat exchanger assembly controls?",options:["CCS","PCU","GCU"],answer:0},
+{chapterID:"ATA_21_VS",questionID:118,chapter:"ATA 21",q:"118. What is purpose of CAC for the trim air system and the air conditioning packs?",options:["The Cabin Air Compressor (CAC) supplies air of increased pressure and temperature or speed at the necessary flow rate to the trim air system and the air conditioning packs.","The Cabin Air Compressor (CAC) supplies air of increased pressure and temperature at the necessary flow rate to the trim air system and the air conditioning packs.","The Cabin Air Compressor (CAC) supplies air of increased pressure at the necessary flow rate to the trim air system and the airconditioning packs."],answer:1},
+{chapterID:"ATA_21_VS",questionID:119,chapter:"ATA 21",q:"119. What is the abbreviation TCS?",options:["The Total Control System (TCS)","The Trim Control System (TCS)","The Temperature Control System (TCS)"],answer:2},
+{chapterID:"ATA_21_VS",questionID:120,chapter:"ATA 21",q:"120. What is the ECV controlled by?",options:["CAC","CMSC","PCU"],answer:2},
+{chapterID:"ATA_21_VS",questionID:121,chapter:"ATA 21",q:"121. What is the function of High Efficiency Particulate Air (HEPA) filter elements?",options:["Remove particulates","Remove particulates and infectious matter","Remove particulates and infectious matter, dirty"],answer:1},
+{chapterID:"ATA_21_VS",questionID:122,chapter:"ATA 21",q:"122. What is the function of the lower recirculation fan?",options:["The lower recirculation fan moves air from the mix bay through filters and supplied air to CAC","The lower recirculation fan moves air from the mix bay through filters and a heat exchanger to the compact mixer","The lower recirculation fan moves air from the mix bay through filters"],answer:1},
+{chapterID:"ATA_21_VS",questionID:123,chapter:"ATA 21",q:"123. What is the galley heater?",options:["The galley heater is a 3-phase, 115v ac, 1500-watt heater","The galley heater is a 1-phase, 115v ac, 1000-watt heater","The galley heater is a 1-phase, 270v ac, 1000-watt heater"],answer:0},
+{chapterID:"ATA_21_VS",questionID:124,chapter:"ATA 21",q:"124. What is the material the header of ram fan?",options:["The header of ram fan is a honeycomb structure","The header of ram fan is a carbon fiber composite structure","The header of ram fan is a cabon structure"],answer:1},
+{chapterID:"ATA_21_VS",questionID:125,chapter:"ATA 21",q:"125. What is the primary Heat Exchanger (HX) for?",options:["The primary Heat Exchanger (HX) decreases the temperature of the hot.","The primary Heat Exchanger (HX) decreases the speed of the air supply air from the cabin air compressor","The primary Heat Exchanger (HX) increases the temperature of the cool."],answer:0},
+{chapterID:"ATA_21_VS",questionID:126,chapter:"ATA 21",q:"126. What is the purpose of the lower recirculation Heat Exchanger (HX)?",options:["The lower recirculation Heat Exchanger (HX) decreases the temperature of the air from the lower recirculation fan.","The lower recirculation Heat Exchanger (HX) increases the temperature of the air from the lower recirculation fan.","The lower recirculation Heat Exchanger (HX) no change the temperature of the air from the lower recirculation fan."],answer:0},
+{chapterID:"ATA_21_VS",questionID:127,chapter:"ATA 21",q:"127. What is the purpose of the water extractor ?",options:["This prevents steam in the condenser.","The water extractor collects liquid water from the condenser and sends it tothe ram air heat exchangers.","The water extractor collects liquid water from the condenser."],answer:1},
+{chapterID:"ATA_21_VS",questionID:128,chapter:"ATA 21",q:"128. What is the ram fan type?",options:["The ram air fan is a electric motor fan.","The ram air fan is a variable speed electric motor fan.","The ram air fan is a constant speed electric motor fan."],answer:1},
+{chapterID:"ATA_21_VS",questionID:129,chapter:"ATA 21",q:"129. What kind of aircraft is the upper recirculation heat exchanger for?",options:["B787-8 and B787-9","B787-9 only","B787-8 only"],answer:2},
+{chapterID:"ATA_21_VS",questionID:130,chapter:"ATA 21",q:"130. What one of functions of air conditioning system is correct?",options:["Increase the relative humidity of the air to the passenger compartment","Decrease the relative humidity of the air to the passenger compartment","Increase the relative humidity of the air to the cargo compartment"],answer:0},
+{chapterID:"ATA_21_VS",questionID:131,chapter:"ATA 21",q:"131. What position of Out Flow Valves on ground?",options:["Partial Close","Fully open","Close"],answer:1},
+{chapterID:"ATA_21_VS",questionID:132,chapter:"ATA 21",q:"132. When can you use the Outflow Valve Manual Switch to move the outflow valves?",options:["When the Outflow Valve Switches are in the MAN position.","When you manually set the landing altitude","When the cabin pressure is more than 8.6 psi above ambient"],answer:0},
+{chapterID:"ATA_21_VS",questionID:133,chapter:"ATA 21",q:"133. When do the control and tracking channels change?",options:["The control and tracking channels change at each flight.","The control and tracking channels change at takeoff phase","The control and tracking channels change at appoarch mode."],answer:0},
+{chapterID:"ATA_21_VS",questionID:134,chapter:"ATA 21",q:"134. When does the alternate ventilation system (AVS) operate?",options:["The forward equipment cooling is in override mode.","There is a complete malfunction in the 2 air condition packs and they cannot give normal air supply.","The forward cargo compartment fire extinguishing system operates."],answer:1},
+{chapterID:"ATA_21_VS",questionID:135,chapter:"ATA 21",q:"135. When does the captain foot heater enable?",options:["When left or right pack is on.","When the airplane is in the air.","When the airplane is on the ground."],answer:1},
+{chapterID:"ATA_21_VS",questionID:136,chapter:"ATA 21",q:"136. When does the condenser bypass mode occurs?",options:["The condenser bypass mode occurs when the 2 ACMs sensors fail and the airplane is below 29,000 feet","The condenser bypass mode occurs when the 1 ACM sensors fail and the airplane is above 29,000 feet","The condenser bypass mode occurs when the 2 ACMs sensors fail and the airplane is above 29,000 feet"],answer:2},
+{chapterID:"ATA_21_VS",questionID:137,chapter:"ATA 21",q:"137. When does the flight deck air supply boost fan isolaiton valve opens?",options:["Forward equipment cooling system in override position and equal to or less than 1 CAC are in operation.","Airplane in the air and no CAC is operating","Forward equipment cooling system detects smoke and equal to or less than 2 CACs are inoperation."],answer:2},
+{chapterID:"ATA_21_VS",questionID:138,chapter:"ATA 21",q:"138. When does the flight deck humidification system operate?",options:["Any engine N2>50%.","The HUMID switch on P5 is ON.","During cruise and stop at the start of descent."],answer:2},
+{chapterID:"ATA_21_VS",questionID:139,chapter:"ATA 21",q:"139. When does the humidifier start operation?",options:["When the airplane is at climb altitude","When the airplane is at cruise altitude","When the airplane is at in the air"],answer:1},
+{chapterID:"ATA_21_VS",questionID:140,chapter:"ATA 21",q:"140. When does the pilot foot rest surface heater operate?",options:["Both engine running (50% N2)","In the air only.","Both packs and lower recirculation fans operate."],answer:2},
+{chapterID:"ATA_21_VS",questionID:141,chapter:"ATA 21",q:"141. When does the power first goes to the PCU?",options:["The PCU software selects one PCU channel to be in control and the other channel to operate in a tracking mode.","The PCU software selects one PCU channel to be in control or the other channel to operate in a tracking mode.","The PCU software selects one PCU channel to be in control and the other channel to operate in a direct mode."],answer:0},
+{chapterID:"ATA_21_VS",questionID:142,chapter:"ATA 21",q:"142. When is the CAC deflector door in closed position (faired position)?",options:["In cruise.","On the ground.","Two engines are on."],answer:0},
+{chapterID:"ATA_21_VS",questionID:143,chapter:"ATA 21",q:"143. When the pack economy cooling mode:",options:["The air cycle machine (ACM) has a malfunction.","The condenser inlet temperature sensor fails or the economy cooling valve (ECV) cannot close.","The pack control unit (PCU) causes the ECV to open during normal operation."],answer:2},
+{chapterID:"ATA_21_VS",questionID:144,chapter:"ATA 21",q:"144. When the pack in the condenser bypass mode:",options:["The air cycle machine (ACM) has a malfunction.","The condenser inlet temperature sensor fails or the economy cooling valve (ECV) cannot close.","The pack control unit (PCU) causes the ECV to open during normal operation."],answer:1},
+{chapterID:"ATA_21_VS",questionID:145,chapter:"ATA 21",q:"145. When the pack in the heat exchanger only cooling mode:",options:["The air cycle machine (ACM) has a malfunction.","The condenser inlet temperature sensor fails or the economy cooling valve (ECV) cannot close.","The pack control unit (PCU) causes the ECV to open during normal operation."],answer:0},
+{chapterID:"ATA_21_VS",questionID:146,chapter:"ATA 21",q:"146. When the smoke detector senses smoke in the OFCR or OFAR, the Common Core System (CCS) sends control data to:",options:["The exhaust sov to close and it will be open when smoke detector senses no smoke.","The exhaust sov to close","The exhaust sov to open."],answer:2},
+{chapterID:"ATA_21_VS",questionID:147,chapter:"ATA 21",q:"147. Where can you set the master temperature for all of the passenger zones?",options:["Any Cabin Attendant Panel (CAP).","Air Conditioning panel on P5.","Only Master Cabin Attendant Panel (CAP)."],answer:1},
+{chapterID:"ATA_21_VS",questionID:148,chapter:"ATA 21",q:"148. Where do the FWD and AFT zonal dryers controller data uses?",options:["PCU","CSS","CAC"],answer:1},
+{chapterID:"ATA_21_VS",questionID:149,chapter:"ATA 21",q:"149. Where does the overhead crew rest conditioned air come from?",options:["Zone A ducts","Zone C ducts","Zone D ducts"],answer:2},
+{chapterID:"ATA_21_VS",questionID:150,chapter:"ATA 21",q:"150. Where is the source for forward cargo heating?",options:["From AFT EE cooling","From Mix bay","From FWD EE cooling"],answer:2},
+{chapterID:"ATA_21_VS",questionID:151,chapter:"ATA 21",q:"151. Where is the top-off service port of ICS?",options:["In the left pack bay","In the p56 bay","In the right pack bay."],answer:2},
+{chapterID:"ATA_21_VS",questionID:152,chapter:"ATA 21",q:"152. Which component control PACK operation?",options:["PCU","CMSC","RPDU"],answer:0},
+{chapterID:"ATA_21_VS",questionID:153,chapter:"ATA 21",q:"153. Which component does the primary surge margin control for CAC?",options:["CAC variable diffuser actuator (VCA).","CAC add heat valve (AHV).","CMSC control the speed of CAC to prevent surge."],answer:0},
+{chapterID:"ATA_21_VS",questionID:154,chapter:"ATA 21",q:"154. Which component does the secondary surge margin control for CAC?",options:["CAC variable diffuser actuator (VCA).","CAC add heat valve (AHV).","CMSC control the speed of CAC to prevent surge."],answer:1},
+{chapterID:"ATA_21_VS",questionID:155,chapter:"ATA 21",q:"155. Which of the following cargo heat system has ventilation mode?",options:["FWD and BULK","FWD","FWD and AFT"],answer:0},
+{chapterID:"ATA_21_VS",questionID:156,chapter:"ATA 21",q:"156. Which pages shows PECS temperatures and valve positions?",options:["Page 1 of the air conditioning maintenance pages","Page 1 of the power elec cooling pages","Page 2 of the air conditioning maintenance pages"],answer:2},
+
+{chapterID:"ATA_26_VS",questionID:1,chapter:"ATA 26",q:"1. APU automatic fire extinguishing occurs in",options:["Attended mode.","Unattended mode.","Either attended mode or unattended mode."],answer:2},
+{chapterID:"ATA_26_VS",questionID:2,chapter:"ATA 26",q:"2. Cargo Comp Fire Extinguishing Flow Valve open by?",options:["SMCU supply power to explosive squib ruptured a disc","SMCU supply power control the valve","BPCU supply power control the valve"],answer:0},
+{chapterID:"ATA_26_VS",questionID:3,chapter:"ATA 26",q:"3. Cargo discharge switch is selected, when will Cargo fire HRD bottles release their contents?",options:["Both bottle release immediately","Both bottle release slowly 15 minute","Only 01 HRD bottle discharge immediately, the other release after 15 minute delay"],answer:0},
+{chapterID:"ATA_26_VS",questionID:4,chapter:"ATA 26",q:"4. Cargo fire extinguishing system is equipped with:",options:["HRD bottles","LRD bottles","HRD bottles & LRD bottles"],answer:2},
+{chapterID:"ATA_26_VS",questionID:5,chapter:"ATA 26",q:"5. Cargo smoke detectors can detect:",options:["Smoke","Overheat","Both a and b"],answer:2},
+{chapterID:"ATA_26_VS",questionID:6,chapter:"ATA 26",q:"6. During usual operation, the engine fire detector sensing elements operate in an",options:["AND logic.","OR logic.","XOR logic."],answer:0},
+{chapterID:"ATA_26_VS",questionID:7,chapter:"ATA 26",q:"7. Engine fire loops send signal to CCS via:",options:["MEDC and RDC","RDC","Remote switches"],answer:0},
+{chapterID:"ATA_26_VS",questionID:8,chapter:"ATA 26",q:"8. For 240 minutes ETOPS the standard configuration for cargo fire extinguishing system is",options:["5 bottles.","6 bottles.","7 bottles."],answer:1},
+{chapterID:"ATA_26_VS",questionID:9,chapter:"ATA 26",q:"9. How does APU fire extinguish system operate?",options:["Automatically","Manually","Automatic and manual operation"],answer:2},
+{chapterID:"ATA_26_VS",questionID:10,chapter:"ATA 26",q:"10. How does Cargo fire extinguish system operate?",options:["Automatically","Manually","Automatic and manual operation"],answer:2},
+{chapterID:"ATA_26_VS",questionID:11,chapter:"ATA 26",q:"11. How does Engine fire extinguish system operate?",options:["Automatically","Manually","Automatic and manual operation"],answer:1},
+{chapterID:"ATA_26_VS",questionID:12,chapter:"ATA 26",q:"12. How many are there the fire extinguisher bottles for the wheel well overheat?",options:["1 bottle for each wheel well.","1 bottle for each main wheel well.","No fire extinguishing system for the wheel well."],answer:2},
+{chapterID:"ATA_26_VS",questionID:13,chapter:"ATA 26",q:"13. How many Duct leak Overheat sensor are there on main engine?",options:["1","2","3"],answer:0},
+{chapterID:"ATA_26_VS",questionID:14,chapter:"ATA 26",q:"14. In which case of APU Fire, the ground warning call horn activated?",options:["Aircraft is on the ground and APU operate in unattended mode only","Aircraft is on the ground and APU operate in attended mode only","Aircraft is on the ground and APU operate in both attended and unattended mode"],answer:2},
+{chapterID:"ATA_26_VS",questionID:15,chapter:"ATA 26",q:"15. On ground, the cargo compartment fire extinguishing system only operates in the manual mode and",options:["The HRD bottles discharge immediately, the LRD bottles discharge after a 15-minute delay.","The LRD bottles discharge immediately, the HRD bottles discharge after a 15-minute delay.","The HRD and only one of the LRD bottles discharge immediately with no 15-minute delay."],answer:2},
+{chapterID:"ATA_26_VS",questionID:16,chapter:"ATA 26",q:"16. The APU fire detection system detects",options:["An overheat condition.","A fire condition.","Either overheat or fire condition."],answer:1},
+{chapterID:"ATA_26_VS",questionID:17,chapter:"ATA 26",q:"17. The cargo fire detection system uses",options:["Photo-electric smoke detector.","A nickel alloy sheath with two electrical conductors in a thermistor core material.","Resistive temperature device."],answer:0},
+{chapterID:"ATA_26_VS",questionID:18,chapter:"ATA 26",q:"18. The cargo fire extinguishing flow valves",options:["Regulate the extinguishing agent to the cargo compartments.","Measure the extinguishing agent to the cargo compartments.","Send the extinguishing agent to either the FWD cargo or AFT/bulk cargo compartment."],answer:2},
+{chapterID:"ATA_26_VS",questionID:19,chapter:"ATA 26",q:"19. The cargo smoke detectors are:",options:["Spot-type photoelectric smoke detectors","Thermistor","Resistive temperature devices"],answer:0},
+{chapterID:"ATA_26_VS",questionID:20,chapter:"ATA 26",q:"20. The engine fire detectors have an overheat threshold and a fire limit",options:["2040C and 2440C.","Depend the zone of engine fire detector assembly is installed.","Depend the set level in MEDC."],answer:1},
+{chapterID:"ATA_26_VS",questionID:21,chapter:"ATA 26",q:"21. The extinguishing systems use automatic fire extinguishing mode:",options:["Engines, APU and cargo compartments.","Lavatories, APU and cargo compartments.","Engines, APU and lavatories."],answer:1},
+{chapterID:"ATA_26_VS",questionID:22,chapter:"ATA 26",q:"22. The extinguishing systems use manual fire extinguishing mode:",options:["Lavatories, APU and cargo compartments.","Engines, lavatories and APU.","Engines, APU, cargo compartments."],answer:2},
+{chapterID:"ATA_26_VS",questionID:23,chapter:"ATA 26",q:"23. What is purpose of the placard TEMPILABEL in the LAV waste compartment?",options:["Show condition of the LAV Waste Comp Fire Extinguisher Bottle","To identify the inform of the LAV Waste Comp Fire Extinguisher Bottle","Instruction for lavatory waste compartment fire extinguisher bottle operation"],answer:0},
+{chapterID:"ATA_26_VS",questionID:24,chapter:"ATA 26",q:"24. When does the APU is in the attended mode?",options:["Either engine is running or the airplane is in the air","Either engine is running and the airplane must be in the air","Neither engine is running and the airplane is on the ground"],answer:0},
+{chapterID:"ATA_26_VS",questionID:25,chapter:"ATA 26",q:"25. When will cargo fire extinguish system operate automatically?",options:["Cargo fire is detected and airplane is in the air","Cargo fire is detected and airplane is on the ground with both engine running","Cargo fire is detected and no engine running on ground"],answer:0},
+{chapterID:"ATA_26_VS",questionID:26,chapter:"ATA 26",q:"26. When will Cargo Fire No1 LRD bottle discharge without time delay?",options:["Aircraft's on the ground, Cargo fire extinguish system discharge","Aircraft's in the air, Cargo fire extinguish system discharge","Aircraft's in the air, Cargo fire extinguish system is armed"],answer:0},
+{chapterID:"ATA_26_VS",questionID:27,chapter:"ATA 26",q:"27. Where is located of the APU fire extinguishing bottle?",options:["FWD cargo compartment","AFT cargo compartment","In the compartment forward of the APU firewall"],answer:2},
+{chapterID:"ATA_26_VS",questionID:28,chapter:"ATA 26",q:"28. Where is located of the Cargo Comp Fire Extinguishing Filter/Regulator",options:["Behind the sidewall panel, below the high-rate discharge (HRD) bottles","Behind the sidewall panel, below the low-rate discharge (LRD) bottles","Behind the sidewall panel, below the engine fire bottles"],answer:0},
+{chapterID:"ATA_26_VS",questionID:29,chapter:"ATA 26",q:"29. Which of the following fire detection systems can detect overheat?",options:["APU","Main engine","Either a or b"],answer:1},
+{chapterID:"ATA_26_VS",questionID:30,chapter:"ATA 26",q:"30. Which of the following fire extinguishing systems has the automatic operation?",options:["Main engine","Cargo","Main Landing Gear"],answer:1},
+{chapterID:"ATA_26_VS",questionID:31,chapter:"ATA 26",q:"31. Which's component allow fire extinguish agent release to forward cargo compartment?",options:["FWD cargo Metering Valve","FWD cargo flow valve","AFT cargo metering valve"],answer:1},
+{chapterID:"ATA_26_VS",questionID:32,chapter:"ATA 26",q:"32. Who does monitor the engine fire detection channels for fires and overheat conditions?",options:["CCS.","MEDC.","PFPS function."],answer:2},
+
+{chapterID:"ATA_47_VS",questionID:1,chapter:"ATA 47",q:"1. Air filter is used to remove ______ in the air before entering to Air Separation Module",options:["Ozone","Unwanted material","Ozone & Unwanted material"],answer:2},
+{chapterID:"ATA_47_VS",questionID:2,chapter:"ATA 47",q:"2. Aircraft in ground maintenance, when does the NGS command ON?",options:["APU running, refueling completed and fuel quantity>500 gallons/ APU running and ECS packs are running/ Maintenance command ON by using CMCF","APU running, refueling not completed and fuel quantity >500 gallons/ APU running and ECS packs are running/ Maintenance command ON by using CMCF","APU not running, refueling completed and fuel quantity >500 gallons / APU running and ECS packs are running/ Maintenance command ON by using CMCF"],answer:0},
+{chapterID:"ATA_47_VS",questionID:3,chapter:"ATA 47",q:"3. Cooling air used for the NGS heat exchanger is taken from:",options:["The environmental control system (ECS) ram air inlet only.","The environmental control system (ECS) ram air inlet or the Ground Cooling Valve.","The environmental control system (ECS) ram air inlet or the Cabin Air Compressor."],answer:1},
+{chapterID:"ATA_47_VS",questionID:4,chapter:"ATA 47",q:"4. How does the flight crew operate the nitrogen generation system?",options:["They can’t - it operates automatically","SPECIAL FUNCTIONS menu in CMCF","Control by ON/OFF push button on the P5"],answer:0},
+{chapterID:"ATA_47_VS",questionID:5,chapter:"ATA 47",q:"5. How does the NGS decrease the quantity of oxygen in the air in the fuel tanks?",options:["An ASM removes oxygen from the air and sends it to the tanks","An air compressor module ACM","An ozone converter."],answer:0},
+{chapterID:"ATA_47_VS",questionID:6,chapter:"ATA 47",q:"6. How is it possible to TURN/OFF the NGS on the ground for maintenance?",options:["SPECIAL FUNCTIONS menu in CMCF","Control by ON/OFF push button on the P5","Can not control because system operated automatic"],answer:0},
+{chapterID:"ATA_47_VS",questionID:7,chapter:"ATA 47",q:"7. How to control NGS operation?",options:["NGS operates automatically","NGS operates manually with P5 switch ON","NGS operate automatically when fuel in center tank above 4490 Kg"],answer:0},
+{chapterID:"ATA_47_VS",questionID:8,chapter:"ATA 47",q:"8. How to control the NGS",options:["Manual control by using the NGS PACK switch on P5","Automatic control by hosted software application in CCR","Manual control by using the PACK switch on P5"],answer:1},
+{chapterID:"ATA_47_VS",questionID:9,chapter:"ATA 47",q:"9. IGS fuel tank isolation valve actuators is located",options:["In the tank","On the front spar","On the rear spar"],answer:1},
+{chapterID:"ATA_47_VS",questionID:10,chapter:"ATA 47",q:"10. In case of a cargo fire is detected, what is position of the NGS Cabin SO Valve?",options:["Close immediately","Close after time period delay to cool NGS pack down","Open"],answer:0},
+{chapterID:"ATA_47_VS",questionID:11,chapter:"ATA 47",q:"11. In the NGS System, Power supply to control the Cabin shutoff valve, ground cooling valve and ram air control valve from?",options:["RPDU 47","RPDU 22","RPDU 71"],answer:1},
+{chapterID:"ATA_47_VS",questionID:12,chapter:"ATA 47",q:"12. NGS bay structural thermal protection system detects overheat conditions of airplane structural components have",options:["01 pack bay temperature sensor","Overheat detection temperature sensors","A and B"],answer:2},
+{chapterID:"ATA_47_VS",questionID:13,chapter:"ATA 47",q:"13. NGS cabin Shut off valve is open when",options:["There is fire in the cargo compartment","NGS is commanded OFF","NGS is commanded ON"],answer:2},
+{chapterID:"ATA_47_VS",questionID:14,chapter:"ATA 47",q:"14. NGS Ground cooling air valve is located on the",options:["RH side of the fuselage","LH side of the fuselage","Wing-to-body fairing area"],answer:0},
+{chapterID:"ATA_47_VS",questionID:15,chapter:"ATA 47",q:"15. NGS Motor Driven Compressor is",options:["Oil cooled","Air cooled","Fluid cooled"],answer:1},
+{chapterID:"ATA_47_VS",questionID:16,chapter:"ATA 47",q:"16. NGS Motor Driven Compressor overheat is detected by",options:["02 thermal switches","02 pressure switches","02 temperature probes"],answer:0},
+{chapterID:"ATA_47_VS",questionID:17,chapter:"ATA 47",q:"17. NGS pack Heat Exchanger takes cooling air from",options:["Ambient air","ECS Ram air inlet","ECS Ram air inlet or Ground cooling valve"],answer:2},
+{chapterID:"ATA_47_VS",questionID:18,chapter:"ATA 47",q:"18. NGS pack is located below",options:["The RH FWD wing-to-body fairing","The LH FWD wing-to-body fairing","The ECS bay"],answer:0},
+{chapterID:"ATA_47_VS",questionID:19,chapter:"ATA 47",q:"19. NGS pack is located:",options:["In RH MLG wheel well.","In Aft cargo compartment.","Below the right forward wing-to-body fairing."],answer:2},
+{chapterID:"ATA_47_VS",questionID:20,chapter:"ATA 47",q:"20. Nitrogen Enriched Air (NEA) is circulated in the center tank by:",options:["The center tank jet pump ejector - the vent action draws the mixture of NEA and vent air across the center tank to the left center tank vent","The center tank jet pump ejector - the vent action circulate NEA only to the left center tank vent","The center tank jet pump ejector - the vent action blows NEA thru the piccolo tubes the center tank"],answer:0},
+{chapterID:"ATA_47_VS",questionID:21,chapter:"ATA 47",q:"21. Nitrogen Generation System operation is controlled",options:["By a control panel in the cockpit","Automatically","By ECS control program"],answer:1},
+{chapterID:"ATA_47_VS",questionID:22,chapter:"ATA 47",q:"22. Nitrogen Generation System takes air from",options:["FWD cargo compartment","AFT cargo compartment","CAC outlets"],answer:0},
+{chapterID:"ATA_47_VS",questionID:23,chapter:"ATA 47",q:"23. Power supply to operation the motor driven compressor (MDC) from?",options:["CMSCs","RPDU 22","P200"],answer:0},
+{chapterID:"ATA_47_VS",questionID:24,chapter:"ATA 47",q:"24. Purpose of the Inert Gas system?",options:["Increase the quantity of Oxygen in the Fuel/Air mixture in the fuel Tanks","Decrease the quantity of Nitrogen in the Fuel/Air mixture in the fuel Tanks","Decrease the quantity of Oxygen in the Fuel/Air mixture in the fuel Tanks"],answer:2},
+{chapterID:"ATA_47_VS",questionID:25,chapter:"ATA 47",q:"25. Regarding power supply to NGS:",options:["The NGS has the highest priority if power is necessary for other systems.","The NGS has the lowest priority if power is necessary for other systems.","The Motor Driven Compressor can get 235v ac from only one common motor start controllers (CMSC)."],answer:1},
+{chapterID:"ATA_47_VS",questionID:26,chapter:"ATA 47",q:"26. The drain valve down stream of ASM gives an inspection access for",options:["Fuel in the distribution system","Oxygen in the distribution system","Water in the distribution system"],answer:0},
+{chapterID:"ATA_47_VS",questionID:27,chapter:"ATA 47",q:"27. The motor cooling shutoff valve is used to",options:["Change motor driven compressor (MDC) cooling from Ram air to Motor cooling air","Change motor driven compressor (MDC) cooling from Motor cooling air to Ram air","Shut off motor driven compressor (MDC) cooling"],answer:0},
+{chapterID:"ATA_47_VS",questionID:28,chapter:"ATA 47",q:"28. The purpose of NGS drain valve is:",options:["To give an inspection access for fuel in the distribution system manifold.","To give an inspection access for nitrogen in the distribution system manifold","To give an inspection access for oxygen in the distribution system manifold"],answer:0},
+{chapterID:"ATA_47_VS",questionID:29,chapter:"ATA 47",q:"29. What are the components for the structural thermal protection system in and around the nitrogen generation system (NGS) pack?",options:["Pack bay temperature sensor, Overheat detection temperature sensors.","Pack bay temperature sensor, Overheat detection temperature sensors.","Pack bay temperature sensor, overheat detection temperature sensors, insulation blankets."],answer:2},
+{chapterID:"ATA_47_VS",questionID:30,chapter:"ATA 47",q:"30. What controls the NGS system operation?",options:["The NGS hosted software in the CCR cabinet.","PCU","FQIS"],answer:0},
+{chapterID:"ATA_47_VS",questionID:31,chapter:"ATA 47",q:"31. What happen if there is compressor outlet high temp?",options:["Reduced speed of the MDC","Increased speed of the MDC","Shutdown NGS"],answer:2},
+{chapterID:"ATA_47_VS",questionID:32,chapter:"ATA 47",q:"32. What happen in case of NGS MDC 2nd stage compressor discharge overheat?",options:["NGS shutdown immediately","NGS cooldown for 5 sec and shutting down","MDC decrease discharge temperature to limit overheat condition"],answer:0},
+{chapterID:"ATA_47_VS",questionID:33,chapter:"ATA 47",q:"33. What happen in case of NGS MDC overspeed?",options:["NGS shutdown immediately","NGS cooldown for 5 sec and shutting down","MDC decrease speed to limit by NGS function in CCR"],answer:0},
+{chapterID:"ATA_47_VS",questionID:34,chapter:"ATA 47",q:"34. What happen to NGS pack if power for priority systems such as hydraulic or cabin air compressors is necessary.",options:["CMCS shuts down the NGS pack because NGS has the lowest power priority","CMCS keep the NGS pack operating together with CAC and hydraulic pump because NGS has the same power priority","CMCS shuts down the CAC because NGS has higher power priority than CAC"],answer:0},
+{chapterID:"ATA_47_VS",questionID:35,chapter:"ATA 47",q:"35. What is the purpose of NGS?",options:["Decreases the quantity of oxygen in the fuel/air mixture in the fuel tanks.","Decreases the quantity of nitrogen in the fuel/air mixture in the fuel tanks.","Increase the quantity of oxygen in the fuel/air mixture in the fuel tanks"],answer:0},
+{chapterID:"ATA_47_VS",questionID:36,chapter:"ATA 47",q:"36. What statemen is correct about NGS?",options:["The NGS has the highest priority if power is necessary for other systems","The NGS has the same power priority with cabin air compressor","The NGS has the lowest priority if power is necessary for other systems"],answer:2},
+{chapterID:"ATA_47_VS",questionID:37,chapter:"ATA 47",q:"37. Where does the NGS supply air come from?",options:["Compressed air from ECS pack CAC","Ram air from NGS Ram air inlet","Cabin air from NGS cabin shutoff valve"],answer:2},
+{chapterID:"ATA_47_VS",questionID:38,chapter:"ATA 47",q:"38. Where is NGS MDC cooling air come from?",options:["Ambient air from the ram air duct through the stator cooling check valve only","Compressed air come from the first stage compressor discharge through the heat exchanger when the motor cooling valve is open only","Both a and b are correct"],answer:2},
+{chapterID:"ATA_47_VS",questionID:39,chapter:"ATA 47",q:"39. Which air source does NGS use to make Nitrogen Enriched Air (NEA)?",options:["Cabin air from an inlet duct under the floor of the forward cargo compartment.","Conditioned air outlet of Environmental Control System PACK.","Compressed air directly from Cabin Air Compressor (CAC)."],answer:0},
+{chapterID:"ATA_47_VS",questionID:40,chapter:"ATA 47",q:"40. Which component cause ambient airflow thru the NGS heat exchanger when ground cooling valve open on the ground?",options:["NGS RAM fan","Ejectors","NGS Motor Driven Turbine"],answer:1},
+{chapterID:"ATA_47_VS",questionID:41,chapter:"ATA 47",q:"41. Which fuel tank has distribution of NEA flow into?",options:["LH and RH main tanks only","Center Tanks only","LH, RH and Center tanks"],answer:2},
+{chapterID:"ATA_47_VS",questionID:42,chapter:"ATA 47",q:"42. Which fuel tank inert with nitrogen enriched air?",options:["Only center tank","Both main tanks","All main tanks and center tanks"],answer:2},
+{chapterID:"ATA_47_VS",questionID:43,chapter:"ATA 47",q:"43. Which of the following is the correct operation of the Ground Cooling Valve?",options:["The valve is set open when the NGS is in operation and the airplane is on the ground.","The valve is set open when the airplane is in the air.","The valve is set open when the NGS is in operation and the airplane is in the air."],answer:0},
+{chapterID:"ATA_47_VS",questionID:44,chapter:"ATA 47",q:"44. Which of the following statements is TRUE:",options:["There are 02 isolation valve body and driveshaft in NGS, their access is through fuel tank access panels.","There is an isolation valve body and driveshaft in each fuel tank, their access is through fuel tank access panels.","There is an isolation valve body and driveshaft in each fuel tank, their access is on the front spar."],answer:1},
+{chapterID:"ATA_47_VS",questionID:45,chapter:"ATA 47",q:"45. Which of the following statements is TRUE:",options:["The NGS operates automatically with PACK control switch in ON position.","The NGS operates automatically with no flight deck control interface.","The NGS operates manually on ground and automatically during flight."],answer:1},
+
+{chapterID:"ATA_49_VS",questionID:9,chapter:"ATA 49",q:"9. APU Fuel Module is",options:["Motor-driven","Gearbox driven","Connected to gearbox"],answer:0},
+{chapterID:"ATA_49_VS",questionID:10,chapter:"ATA 49",q:"10. APU Fuel Module is",options:["Driven directly by gearbox.","Motor-driven.","Driven by Oil cluster."],answer:1},
+{chapterID:"ATA_49_VS",questionID:11,chapter:"ATA 49",q:"11. APU has:",options:["06 simplex and 06 duplex fuel nozzles","12 simplex fuel nozzles","12 duplex fuel nozzles"],answer:0},
+{chapterID:"ATA_49_VS",questionID:12,chapter:"ATA 49",q:"12. APU is attached to the airplane structure by ____ mounts",options:["2","3","4"],answer:1},
+{chapterID:"ATA_49_VS",questionID:13,chapter:"ATA 49",q:"13. APU oil cooler bypass valve OPEN to let oil go around the cooler when?",options:["Differential pressure across the cooler is greater than or equal to 80 psi","Differential pressure across the cooler is greater than or equal to 60 psi","Differential pressure across the cooler is greater than or equal to 40 psi."],answer:0},
+{chapterID:"ATA_49_VS",questionID:14,chapter:"ATA 49",q:"14. APU oil cooler cooled by?",options:["A/C Fuel System","Ambient air suction thought the oil cooler by educator system","By a supply fan behind the oil cooler."],answer:1},
+{chapterID:"ATA_49_VS",questionID:15,chapter:"ATA 49",q:"15. APU oil de-prime valve closed when?",options:["APU SHUTDOWN","APU start","Starter ASG cut-out about 50-60% RPM"],answer:2},
+{chapterID:"ATA_49_VS",questionID:16,chapter:"ATA 49",q:"16. APU oil pumps are:",options:["LRUs","Not LRUs","Interchangeable"],answer:1},
+{chapterID:"ATA_49_VS",questionID:17,chapter:"ATA 49",q:"17. APU oil supply and scavenge pumps are located:",options:["In the gearbox","In the lubrication module","On the gearbox"],answer:0},
+{chapterID:"ATA_49_VS",questionID:18,chapter:"ATA 49",q:"18. APU on 787-9 supplies",options:["Only electrical power","Only pneumatic power","A and B"],answer:0},
+{chapterID:"ATA_49_VS",questionID:19,chapter:"ATA 49",q:"19. APUC operation data is stored in:",options:["The data memory module (DMM) which is a part of the inlet sensor module.","The data memory module (DMM) which is located on APU compressor section.","The data memory module (DMM) which is located next to APUC."],answer:0},
+{chapterID:"ATA_49_VS",questionID:20,chapter:"ATA 49",q:"20. At the same time, you can change both APUC and inlet sensor module?",options:["Yes","No, loss data","Yes, but follow AMM"],answer:1},
+{chapterID:"ATA_49_VS",questionID:21,chapter:"ATA 49",q:"21. Can APU start with no fuel pump operation?",options:["No, the pump must operate for the APU to start.","Yes, up to 14,000ft.","Yes, the APU can start by suction feed at any altitude."],answer:1},
+{chapterID:"ATA_49_VS",questionID:22,chapter:"ATA 49",q:"22. During APU start, Fuel Module gets power from",options:["APU hot BAT Bus","Permanent Magnetic Generator","A or B"],answer:0},
+{chapterID:"ATA_49_VS",questionID:23,chapter:"ATA 49",q:"23. How many Magnetic Chip Collector are there on the APU?",options:["1","2","3"],answer:0},
+{chapterID:"ATA_49_VS",questionID:24,chapter:"ATA 49",q:"24. How many methods are there to removal/installation APU?",options:["Fish pole Hoist and hydraulic jack","Only one","Manual and Pneumatic"],answer:0},
+{chapterID:"ATA_49_VS",questionID:25,chapter:"ATA 49",q:"25. How many Starter Generators (ASG) are there on the APU?",options:["2","1","3"],answer:0},
+{chapterID:"ATA_49_VS",questionID:26,chapter:"ATA 49",q:"26. How many turbine stage are there on the APU engine?",options:["2","3","1"],answer:0},
+{chapterID:"ATA_49_VS",questionID:27,chapter:"ATA 49",q:"27. In Unattended mode, what happen if APU HIGH OIL TEMPERATURE occur?",options:["APU auto shutdown","APU given MESSAGE","MMSG is latch."],answer:0},
+{chapterID:"ATA_49_VS",questionID:28,chapter:"ATA 49",q:"28. PMG permanent magnetic generator supplies power when:",options:["APU speed 70 %","APU speed 8 %","APU running"],answer:0},
+{chapterID:"ATA_49_VS",questionID:29,chapter:"ATA 49",q:"29. The AFT section of 787-9 tail cone is made of",options:["Composite","Titanium","Steel"],answer:1},
+{chapterID:"ATA_49_VS",questionID:30,chapter:"ATA 49",q:"30. The APU air inlet system supplies external air for",options:["Combustion","Airflow in the APU compartment","A and B"],answer:2},
+{chapterID:"ATA_49_VS",questionID:31,chapter:"ATA 49",q:"31. The APU oil temp sensor:",options:["Senses the temperature of the oil before it is cooled by the oil cooler.","Senses the temperature of the oil in the gearbox.","Senses the temperature of the oil after it is cooled by the oil cooler."],answer:2},
+{chapterID:"ATA_49_VS",questionID:32,chapter:"ATA 49",q:"32. The BPCU sends a signal to the APUC to start the APU if these conditions occur:",options:["The automatic start function is armed","Only one VFSG stays on line, or if there is no ac electrical power","A and B"],answer:2},
+{chapterID:"ATA_49_VS",questionID:33,chapter:"ATA 49",q:"33. The de-prime valve opens during start and shutdown to",options:["Decrease the load on the APU starter generator (ASG)","Increase the load on the APU starter generators (ASG)","Reduce power for the APU BAT"],answer:0},
+{chapterID:"ATA_49_VS",questionID:34,chapter:"ATA 49",q:"34. The purpose of de-prime valve is to:",options:["Open during start and shutdown in order to decrease the load on the APU starter generator (ASG).","Prime the APU oil system during hot day start.","Increase the oil viscosity in order to help improvement of start cycle."],answer:0},
+{chapterID:"ATA_49_VS",questionID:35,chapter:"ATA 49",q:"35. The purpose of the APU PMG is to:",options:["Supply power for APU controller","Supply power for fuel module","Supply power for A/C electrical system."],answer:1},
+{chapterID:"ATA_49_VS",questionID:36,chapter:"ATA 49",q:"36. What are the purpose of APU?",options:["Supply Electrical power and Pneumatic power","Supply Electrical power on the ground and up to 14000 fts","Supply Electrical power on the ground and in the air"],answer:2},
+{chapterID:"ATA_49_VS",questionID:37,chapter:"ATA 49",q:"37. What does 787 APU supply?",options:["Electrical and bleed air.","Electrical power only.","Bleed air only."],answer:1},
+{chapterID:"ATA_49_VS",questionID:38,chapter:"ATA 49",q:"38. What does AFT APU tail cone made from:",options:["CFRP","Titanium","Steel alloy."],answer:1},
+{chapterID:"ATA_49_VS",questionID:39,chapter:"ATA 49",q:"39. What is correct about the Data Memory Module and APUC",options:["They are to be removed at the same time","They must not be removed at the same time","They are located in the AFT cargo compartment"],answer:1},
+{chapterID:"ATA_49_VS",questionID:40,chapter:"ATA 49",q:"40. What is correct for APU starting?",options:["Make sure that the APU access doors are APS closed, when no observer in voice contact is available.","Do not restart the APU for more than 4 times without cooling down of the electric starter.","Do not start the APU during refuel operation."],answer:1},
+{chapterID:"ATA_49_VS",questionID:41,chapter:"ATA 49",q:"41. What is the correct position of the air inlet door during APU start and running?",options:["Full Open","Open 15 degree","Full close"],answer:0},
+{chapterID:"ATA_49_VS",questionID:42,chapter:"ATA 49",q:"42. What is the function of the de-prime valve?",options:["To decrease drag on the APU ASG during cold start condition and shutdown","To increase drag on the APU ASG during cold start condition and shutdown","To decrease drag on the APU ASG during hot start condition on the ground"],answer:0},
+{chapterID:"ATA_49_VS",questionID:43,chapter:"ATA 49",q:"43. What is the purpose of the APU oil de-prime valve?",options:["To decrease the load on the APU starter generator ASG.","To increase the load on the APU starter generator ASG","To protected pressure avoid over pressurized."],answer:0},
+{chapterID:"ATA_49_VS",questionID:44,chapter:"ATA 49",q:"44. Which ASG selected to turn APU gearbox during normal start?",options:["Selected by BPCU schedule","Odd day ASG 1, even day ASG 2","Selected by CMSC schedule"],answer:0},
+{chapterID:"ATA_49_VS",questionID:45,chapter:"ATA 49",q:"45. Which fuel nozzle received fuel during APU START?",options:["Simplex nozzle","Duplex nozzle","Both are correct."],answer:1},
+{chapterID:"ATA_49_VS",questionID:46,chapter:"ATA 49",q:"46. Which of the following statements is TRUE:",options:["The tail cone has a forward section made of Titanium and an aft section made of Carbon Fiber Reinforced Plastic.","The tail cone has a forward section made of Aluminum and an aft section made of Titanium.","The tail cone has a forward section made of Carbon Fiber Reinforced Plastic and an aft section made of Titanium."],answer:2},
+{chapterID:"ATA_49_VS",questionID:47,chapter:"ATA 49",q:"47. Which of the following statements is TRUE:",options:["APU oil supply pump is an LRU.","APU Scavenge pump can be replaced without removal of the APU gearbox.","APU supply and Scavenge pumps are internal to the gearbox and are not LRUs."],answer:2},
+{chapterID:"ATA_49_VS",questionID:48,chapter:"ATA 49",q:"48. You can find APU oil level on",options:["EICAS","Sight glass","A and B"],answer:2},
+{chapterID:"ATA_49_VS",questionID:49,chapter:"ATA 49",q:"49. APU Fuel Module gets power from:",options:["APU battery","PMG","MAIN BAT","APU BAT and PMG"],answer:3},
+{chapterID:"ATA_49_VS",questionID:50,chapter:"ATA 49",q:"50. APU fuel shutoff valve opens when",options:["AFT boost pump ON","APU selector is moved to ON position.","APU maintenance switch is in TEST position.","APU fire handle is not pulled out."],answer:1},
+
 
 ];
 
@@ -1557,6 +2001,7 @@ function renderQuiz() {
   quizDiv.innerHTML = "";
   document.getElementById("score").innerText = "";
   quizSubmitted = false;
+  lazyCurrentIndex = 0;
 
   questions.forEach((q, i) => {
     let html = `<div class="question" id="question-${i}"><p>${i+1}. ${q.q}</p>`;
@@ -1641,6 +2086,8 @@ function handleInstant(qIndex) {
   document
     .querySelectorAll(`input[name="q${qIndex}"]`)
     .forEach(r => r.disabled = true);
+
+  updateLazyPanel();
 }
 
 
@@ -1701,7 +2148,356 @@ function updateQuestionNavigator() {
 
     grid.appendChild(button);
   });
+
+  updateLazyPanel();
 }
+
+
+/* =========================
+   MOVABLE LAZY ANSWER PANEL
+   ========================= */
+
+let lazyCurrentIndex = 0;
+let lazyButtonEnabled = false;
+let lazyDragStart = null;
+let lazyDragged = false;
+let lazyIgnoreNextClick = false;
+
+function setLazyButtonEnabled(enabled) {
+  lazyButtonEnabled = enabled;
+
+  const button = document.getElementById("lazyToggle");
+  const panel = document.getElementById("lazyPanel");
+
+  button.hidden = !enabled;
+  button.classList.toggle("lazy-enabled", enabled);
+
+  if (!enabled) {
+    panel.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+    return;
+  }
+
+  restoreLazyButtonPosition();
+  updateLazyPanel();
+}
+
+function restoreLazyButtonPosition() {
+  const button = document.getElementById("lazyToggle");
+
+  try {
+    const saved = localStorage.getItem("b787LazyButtonPosition");
+    if (!saved) return;
+
+    const position = JSON.parse(saved);
+    if (!Number.isFinite(position.left) || !Number.isFinite(position.top)) return;
+
+    const left = Math.max(0, Math.min(position.left, window.innerWidth - button.offsetWidth));
+    const top = Math.max(0, Math.min(position.top, window.innerHeight - button.offsetHeight));
+
+    button.style.left = `${left}px`;
+    button.style.top = `${top}px`;
+    button.style.right = "auto";
+    button.style.bottom = "auto";
+  } catch (error) {
+    // The feature still works if local storage is unavailable.
+  }
+}
+
+function saveLazyButtonPosition() {
+  const button = document.getElementById("lazyToggle");
+  const rect = button.getBoundingClientRect();
+
+  try {
+    localStorage.setItem("b787LazyButtonPosition", JSON.stringify({
+      left: rect.left,
+      top: rect.top
+    }));
+  } catch (error) {
+    // Ignore storage restrictions.
+  }
+}
+
+function positionLazyPanel() {
+  const button = document.getElementById("lazyToggle");
+  const panel = document.getElementById("lazyPanel");
+  if (panel.hidden) return;
+
+  const buttonRect = button.getBoundingClientRect();
+  const edgeInset = 30;
+  const panelWidth = panel.offsetWidth;
+  const panelHeight = panel.offsetHeight;
+
+  let left = buttonRect.left + buttonRect.width / 2 - panelWidth / 2;
+  left = Math.max(
+    12,
+    Math.min(left, window.innerWidth - panelWidth - edgeInset - 5)
+  );
+
+  let top = buttonRect.top - panelHeight - 12;
+  if (top < 12) top = buttonRect.bottom + 12;
+
+  top = Math.max(
+    12,
+    Math.min(top, window.innerHeight - panelHeight - 12)
+  );
+
+  panel.style.left = `${left}px`;
+  panel.style.top = `${top}px`;
+  panel.style.right = "auto";
+  panel.style.bottom = "auto";
+}
+
+function toggleLazyPanel() {
+  if (!lazyButtonEnabled || questions.length === 0) return;
+
+  const panel = document.getElementById("lazyPanel");
+  const button = document.getElementById("lazyToggle");
+
+  panel.hidden = !panel.hidden;
+  button.setAttribute("aria-expanded", String(!panel.hidden));
+
+  if (!panel.hidden) {
+    lazyCurrentIndex = getNearestLazyQuestionIndex();
+    updateLazyPanel();
+    requestAnimationFrame(positionLazyPanel);
+  }
+}
+
+function getNearestLazyQuestionIndex() {
+  if (!questions.length) return 0;
+
+  const referenceY = Math.min(window.innerHeight * 0.32, 220);
+  let nearestIndex = 0;
+  let nearestDistance = Infinity;
+
+  questions.forEach((question, index) => {
+    const element = document.getElementById(`question-${index}`);
+    if (!element) return;
+
+    const rect = element.getBoundingClientRect();
+    const distance = rect.top <= referenceY && rect.bottom >= referenceY
+      ? 0
+      : Math.abs(rect.top - referenceY);
+
+    if (distance < nearestDistance) {
+      nearestDistance = distance;
+      nearestIndex = index;
+    }
+  });
+
+  return nearestIndex;
+}
+
+function lazyOptionLetter(index) {
+  let number = index + 1;
+  let letters = "";
+
+  while (number > 0) {
+    number--;
+    letters = String.fromCharCode(65 + (number % 26)) + letters;
+    number = Math.floor(number / 26);
+  }
+
+  return letters;
+}
+
+function chooseLazyAnswer(optionIndex) {
+  if (quizSubmitted || !questions[lazyCurrentIndex]) return;
+
+  const radio = document.querySelector(
+    `input[name="q${lazyCurrentIndex}"][value="${optionIndex}"]`
+  );
+
+  if (!radio || radio.disabled) return;
+
+  if (!radio.checked) {
+    radio.checked = true;
+    radio.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  updateLazyPanel();
+}
+
+function moveLazyQuestion(direction) {
+  const targetIndex = lazyCurrentIndex + direction;
+
+  if (targetIndex < 0 || targetIndex >= questions.length) return;
+
+  lazyCurrentIndex = targetIndex;
+  jumpToQuestion(lazyCurrentIndex);
+  updateLazyPanel();
+  requestAnimationFrame(positionLazyPanel);
+}
+
+function updateLazyPanel() {
+  const panel = document.getElementById("lazyPanel");
+  const title = document.getElementById("lazyQuestionTitle");
+  const answerContainer = document.getElementById("lazyAnswerButtons");
+
+  if (!panel || !title || !answerContainer || questions.length === 0) {
+    if (title) title.textContent = "No questions loaded";
+    if (answerContainer) answerContainer.innerHTML = "";
+    return;
+  }
+
+  lazyCurrentIndex = Math.max(0, Math.min(lazyCurrentIndex, questions.length - 1));
+
+  const question = questions[lazyCurrentIndex];
+  const selected = document.querySelector(
+    `input[name="q${lazyCurrentIndex}"]:checked`
+  );
+
+  title.textContent = `Question #${lazyCurrentIndex + 1} of ${questions.length}`;
+  answerContainer.innerHTML = "";
+
+  question.options.forEach((option, optionIndex) => {
+    const letter = lazyOptionLetter(optionIndex);
+    const radio = document.querySelector(
+      `input[name="q${lazyCurrentIndex}"][value="${optionIndex}"]`
+    );
+
+    const answerButton = document.createElement("button");
+    answerButton.type = "button";
+    answerButton.textContent = letter;
+    answerButton.title = option;
+    answerButton.setAttribute("aria-label", `Select answer ${letter}`);
+    answerButton.disabled = quizSubmitted || !radio || radio.disabled;
+    answerButton.onclick = () => chooseLazyAnswer(optionIndex);
+
+    if (selected && Number(selected.value) === optionIndex) {
+      answerButton.classList.add("lazy-selected");
+    }
+
+    const instantMode = document.getElementById("instantToggle").checked;
+
+    // Instant feedback locks the radio buttons immediately after selection.
+    const instantAnswered = instantMode && radio && radio.disabled;
+
+    if (
+        (quizSubmitted || instantAnswered) &&
+        optionIndex === question.answer
+    ) {
+        answerButton.classList.add("lazy-correct");
+    
+    } else if (
+        (quizSubmitted || instantAnswered) &&
+        selected &&
+        Number(selected.value) === optionIndex &&
+        optionIndex !== question.answer
+    ) {
+        answerButton.classList.add("lazy-wrong");
+    
+    } else if (selected && Number(selected.value) === optionIndex) {
+        answerButton.classList.add("lazy-selected");
+    } else if (
+      quizSubmitted &&
+      selected &&
+      Number(selected.value) === optionIndex &&
+      optionIndex !== question.answer
+    ) {
+      answerButton.classList.add("lazy-wrong");
+    }
+
+    answerContainer.appendChild(answerButton);
+  });
+
+  document.getElementById("lazyPrev").disabled = lazyCurrentIndex === 0;
+  document.getElementById("lazyNext").disabled = lazyCurrentIndex === questions.length - 1;
+
+  if (!panel.hidden) {
+    requestAnimationFrame(positionLazyPanel);
+  }
+}
+
+function setupLazyButtonDragging() {
+  const button = document.getElementById("lazyToggle");
+
+  button.addEventListener("pointerdown", event => {
+    if (!lazyButtonEnabled) return;
+
+    const rect = button.getBoundingClientRect();
+
+    lazyDragStart = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      left: rect.left,
+      top: rect.top
+    };
+
+    lazyDragged = false;
+    button.setPointerCapture(event.pointerId);
+  });
+
+  button.addEventListener("pointermove", event => {
+    if (!lazyDragStart || event.pointerId !== lazyDragStart.pointerId) return;
+
+    const dx = event.clientX - lazyDragStart.x;
+    const dy = event.clientY - lazyDragStart.y;
+
+    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) lazyDragged = true;
+    if (!lazyDragged) return;
+
+    event.preventDefault();
+
+    const left = Math.max(
+      12,
+      Math.min(lazyDragStart.left + dx, window.innerWidth - button.offsetWidth - 35)
+    );
+    const top = Math.max(
+      0,
+      Math.min(lazyDragStart.top + dy, window.innerHeight - button.offsetHeight)
+    );
+
+    button.style.left = `${left}px`;
+    button.style.top = `${top}px`;
+    button.style.right = "auto";
+    button.style.bottom = "auto";
+
+    if (!document.getElementById("lazyPanel").hidden) {
+      positionLazyPanel();
+    }
+  });
+
+  function finishDrag(event) {
+    if (!lazyDragStart || event.pointerId !== lazyDragStart.pointerId) return;
+
+    if (lazyDragged) {
+      saveLazyButtonPosition();
+      lazyIgnoreNextClick = true;
+    }
+
+    lazyDragStart = null;
+  }
+
+  button.addEventListener("pointerup", finishDrag);
+  button.addEventListener("pointercancel", finishDrag);
+
+  button.addEventListener("click", () => {
+    if (lazyIgnoreNextClick) {
+      lazyIgnoreNextClick = false;
+      return;
+    }
+    toggleLazyPanel();
+  });
+}
+
+setupLazyButtonDragging();
+
+window.addEventListener("scroll", () => {
+  const panel = document.getElementById("lazyPanel");
+  if (lazyButtonEnabled && panel && !panel.hidden) {
+    lazyCurrentIndex = getNearestLazyQuestionIndex();
+    updateLazyPanel();
+  }
+}, { passive: true });
+
+window.addEventListener("resize", () => {
+  const panel = document.getElementById("lazyPanel");
+  if (panel && !panel.hidden) positionLazyPanel();
+});
+
 
 /* Reset */
 function resetQuiz() {
