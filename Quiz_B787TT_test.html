@@ -2225,14 +2225,14 @@ function positionLazyPanel() {
   if (panel.hidden) return;
 
   const buttonRect = button.getBoundingClientRect();
-  const edgeInset = 30;
+  const edgeInset = 20;
   const panelWidth = panel.offsetWidth;
   const panelHeight = panel.offsetHeight;
 
   let left = buttonRect.left + buttonRect.width / 2 - panelWidth / 2;
   left = Math.max(
     12,
-    Math.min(left, window.innerWidth - panelWidth - edgeInset - 5)
+    Math.min(left, window.innerWidth - panelWidth - edgeInset)
   );
 
   let top = buttonRect.top - panelHeight - 12;
