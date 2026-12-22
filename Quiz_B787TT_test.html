@@ -298,7 +298,7 @@ body.dark #questionGrid button.nav-wrong {
   display: none;
   position: fixed;
   right: 20px;
-  bottom: 120px;
+  bottom: 122px;
   z-index: 1001;
   margin: 0;
   padding: 11px 14px;
@@ -2444,7 +2444,7 @@ function setupLazyButtonDragging() {
 
     const left = Math.max(
       12,
-      Math.min(lazyDragStart.left + dx, window.innerWidth - button.offsetWidth - 35)
+      Math.min(lazyDragStart.left + dx, window.innerWidth - button.offsetWidth - 20)
     );
     const top = Math.max(
       0,
