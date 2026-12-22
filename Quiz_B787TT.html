@@ -277,6 +277,155 @@ body.dark #questionGrid button.nav-wrong {
 
 .question { scroll-margin-top: 16px; }
 
+
+/* Movable LAZY answer button and panel */
+#lazyToggle {
+  /*display: none;
+  position: fixed;
+  left: 18px;
+  bottom: 86px;
+  z-index: 1102;
+  min-width: 76px;
+  min-height: 52px;
+  margin: 0;
+  padding: 11px 16px;
+  border: 1px solid #888;
+  border-radius: 14px;
+  background: #f3f3f3;
+  color: #111;
+  font-weight: 700;
+  box-shadow: 0 3px 12px rgba(0,0,0,.25);*/
+  display: none;
+  position: fixed;
+  right: 20px;
+  bottom: 122px;
+  z-index: 1001;
+  margin: 0;
+  padding: 11px 14px;
+  border: 1px solid #888;
+  border-radius: 999px;
+  background: #f3f3f3;
+  color: #111;
+  box-shadow: 0 2px 8px rgba(0,0,0,.22);
+  font-size: .95rem;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+#lazyToggle.lazy-enabled {
+  display: block;
+}
+
+#lazyToggle[hidden] {
+  display: none !important;
+}
+#lazyToggle:active { cursor: grabbing; }
+
+#lazyPanel {
+  position: fixed;
+  z-index: 1101;
+  display: block;
+  box-sizing: border-box;
+  width: min(300px, calc(100vw - 60px));
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid #999;
+  border-radius: 15px;
+  background: #fff;
+  color: #111;
+  box-shadow: 0 5px 22px rgba(0,0,0,.3);
+}
+#lazyPanel[hidden] { display: none !important; }
+#lazyQuestionTitle {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+  line-height: 1.35;
+  text-align: center;
+}
+#lazyAnswerButtons {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+#lazyAnswerButtons button {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 9px;
+  border: 1px solid #999;
+  border-radius: 10px;
+  background: #f4f4f4;
+  color: #111;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+#lazyAnswerButtons button.lazy-selected {
+  outline: 3px solid #3977b8;
+  outline-offset: 1px;
+  background: #e4effb;
+}
+#lazyAnswerButtons button.lazy-correct {
+  background: #d6f5d6;
+  border: 2px solid #2e7d32;
+  color: #174d1a;
+}
+#lazyAnswerButtons button.lazy-wrong {
+  background: #f8d7da;
+  border: 2px dashed #c62828;
+  color: #8b1717;
+}
+#lazyAnswerButtons button:disabled { opacity: .75; }
+#lazyNavigation {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+#lazyNavigation button {
+  min-height: 46px;
+  margin: 0;
+  border-radius: 9px;
+  font-weight: 700;
+}
+#lazyNavigation button:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+}
+body.dark #lazyPanel {
+  background: #202020;
+  color: #eee;
+  border-color: #666;
+}
+
+body.dark #lazyToggle {
+    background: #333;
+    color: #fff;
+    border-color: #777;
+    /*box-shadow: 0 3px 12px rgba(0,0,0,.5);*/
+}
+
+body.dark #lazyAnswerButtons button {
+  background: #333;
+  color: #eee;
+  border-color: #777;
+}
+body.dark #lazyAnswerButtons button.lazy-selected {
+  background: #20364b;
+  border-color: #6da8e0;
+}
+body.dark #lazyAnswerButtons button.lazy-correct {
+  background: #234d23;
+  color: #eaffea;
+  border-color: #4caf50;
+}
+body.dark #lazyAnswerButtons button.lazy-wrong {
+  background: #5a1e1e;
+  color: #ffeaea;
+  border-color: #f44336;
+}
+
 @media (max-width: 480px) {
   #questionNavigatorToggle { right: 14px; bottom: 76px; }
   #questionNavigator { right: 14px; bottom: 132px; width: min(280px, calc(100vw - 28px)); }
@@ -393,6 +542,11 @@ button {
     Dark mode
   </label>
 
+  <label>
+    <input type="checkbox" id="lazyButtonToggle" onchange="setLazyButtonEnabled(this.checked)">
+    Enable LAZY button
+  </label>
+
   <button onclick="resetQuiz()">Reset Quiz</button>
 
   
@@ -442,6 +596,17 @@ Clear history
   Summary
 </button>
 <button id="topBtn" onclick="scrollToTop()">⬆ Top</button>
+
+<!-- Movable LAZY answer/navigation panel -->
+<div id="lazyPanel" hidden>
+  <h3 id="lazyQuestionTitle">Question #1 of 1</h3>
+  <div id="lazyAnswerButtons"></div>
+  <div id="lazyNavigation">
+    <button id="lazyPrev" type="button" onclick="moveLazyQuestion(-1)">← Prev</button>
+    <button id="lazyNext" type="button" onclick="moveLazyQuestion(1)">Next →</button>
+  </div>
+</div>
+<button id="lazyToggle" type="button" aria-expanded="false">LAZY</button>
 
 <p id="score"></p>
 
@@ -1797,6 +1962,7 @@ const originalQuestions = [
 {chapterID:"ATA_49_VS",questionID:49,chapter:"ATA 49",q:"49. APU Fuel Module gets power from:",options:["APU battery","PMG","MAIN BAT","APU BAT and PMG"],answer:3},
 {chapterID:"ATA_49_VS",questionID:50,chapter:"ATA 49",q:"50. APU fuel shutoff valve opens when",options:["AFT boost pump ON","APU selector is moved to ON position.","APU maintenance switch is in TEST position.","APU fire handle is not pulled out."],answer:1},
 
+
 ];
 
 
@@ -1836,6 +2002,7 @@ function renderQuiz() {
   quizDiv.innerHTML = "";
   document.getElementById("score").innerText = "";
   quizSubmitted = false;
+  lazyCurrentIndex = 0;
 
   questions.forEach((q, i) => {
     let html = `<div class="question" id="question-${i}"><p>${i+1}. ${q.q}</p>`;
@@ -1920,6 +2087,8 @@ function handleInstant(qIndex) {
   document
     .querySelectorAll(`input[name="q${qIndex}"]`)
     .forEach(r => r.disabled = true);
+
+  updateLazyPanel();
 }
 
 
@@ -1980,7 +2149,356 @@ function updateQuestionNavigator() {
 
     grid.appendChild(button);
   });
+
+  updateLazyPanel();
 }
+
+
+/* =========================
+   MOVABLE LAZY ANSWER PANEL
+   ========================= */
+
+let lazyCurrentIndex = 0;
+let lazyButtonEnabled = false;
+let lazyDragStart = null;
+let lazyDragged = false;
+let lazyIgnoreNextClick = false;
+
+function setLazyButtonEnabled(enabled) {
+  lazyButtonEnabled = enabled;
+
+  const button = document.getElementById("lazyToggle");
+  const panel = document.getElementById("lazyPanel");
+
+  button.hidden = !enabled;
+  button.classList.toggle("lazy-enabled", enabled);
+
+  if (!enabled) {
+    panel.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+    return;
+  }
+
+  /* restoreLazyButtonPosition(); */
+  updateLazyPanel();
+}
+
+function restoreLazyButtonPosition() {
+  const button = document.getElementById("lazyToggle");
+
+  try {
+    const saved = localStorage.getItem("b787LazyButtonPosition");
+    if (!saved) return;
+
+    const position = JSON.parse(saved);
+    if (!Number.isFinite(position.left) || !Number.isFinite(position.top)) return;
+
+    const left = Math.max(0, Math.min(position.left, window.innerWidth - button.offsetWidth));
+    const top = Math.max(0, Math.min(position.top, window.innerHeight - button.offsetHeight));
+
+    button.style.left = `${left}px`;
+    button.style.top = `${top}px`;
+    button.style.right = "auto";
+    button.style.bottom = "auto";
+  } catch (error) {
+    // The feature still works if local storage is unavailable.
+  }
+}
+
+function saveLazyButtonPosition() {
+  const button = document.getElementById("lazyToggle");
+  const rect = button.getBoundingClientRect();
+
+  try {
+    localStorage.setItem("b787LazyButtonPosition", JSON.stringify({
+      left: rect.left,
+      top: rect.top
+    }));
+  } catch (error) {
+    // Ignore storage restrictions.
+  }
+}
+
+function positionLazyPanel() {
+  const button = document.getElementById("lazyToggle");
+  const panel = document.getElementById("lazyPanel");
+  if (panel.hidden) return;
+
+  const buttonRect = button.getBoundingClientRect();
+  const edgeInset = 20;
+  const panelWidth = panel.offsetWidth;
+  const panelHeight = panel.offsetHeight;
+
+  let left = buttonRect.left + buttonRect.width / 2 - panelWidth / 2;
+  left = Math.max(
+    12,
+    Math.min(left, window.innerWidth - panelWidth - edgeInset)
+  );
+
+  let top = buttonRect.top - panelHeight - 12;
+  if (top < 12) top = buttonRect.bottom + 12;
+
+  top = Math.max(
+    12,
+    Math.min(top, window.innerHeight - panelHeight - 12)
+  );
+
+  panel.style.left = `${left}px`;
+  panel.style.top = `${top}px`;
+  panel.style.right = "auto";
+  panel.style.bottom = "auto";
+}
+
+function toggleLazyPanel() {
+  if (!lazyButtonEnabled || questions.length === 0) return;
+
+  const panel = document.getElementById("lazyPanel");
+  const button = document.getElementById("lazyToggle");
+
+  panel.hidden = !panel.hidden;
+  button.setAttribute("aria-expanded", String(!panel.hidden));
+
+  if (!panel.hidden) {
+    lazyCurrentIndex = getNearestLazyQuestionIndex();
+    updateLazyPanel();
+    requestAnimationFrame(positionLazyPanel);
+  }
+}
+
+function getNearestLazyQuestionIndex() {
+  if (!questions.length) return 0;
+
+  const referenceY = Math.min(window.innerHeight * 0.32, 220);
+  let nearestIndex = 0;
+  let nearestDistance = Infinity;
+
+  questions.forEach((question, index) => {
+    const element = document.getElementById(`question-${index}`);
+    if (!element) return;
+
+    const rect = element.getBoundingClientRect();
+    const distance = rect.top <= referenceY && rect.bottom >= referenceY
+      ? 0
+      : Math.abs(rect.top - referenceY);
+
+    if (distance < nearestDistance) {
+      nearestDistance = distance;
+      nearestIndex = index;
+    }
+  });
+
+  return nearestIndex;
+}
+
+function lazyOptionLetter(index) {
+  let number = index + 1;
+  let letters = "";
+
+  while (number > 0) {
+    number--;
+    letters = String.fromCharCode(65 + (number % 26)) + letters;
+    number = Math.floor(number / 26);
+  }
+
+  return letters;
+}
+
+function chooseLazyAnswer(optionIndex) {
+  if (quizSubmitted || !questions[lazyCurrentIndex]) return;
+
+  const radio = document.querySelector(
+    `input[name="q${lazyCurrentIndex}"][value="${optionIndex}"]`
+  );
+
+  if (!radio || radio.disabled) return;
+
+  if (!radio.checked) {
+    radio.checked = true;
+    radio.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  updateLazyPanel();
+}
+
+function moveLazyQuestion(direction) {
+  const targetIndex = lazyCurrentIndex + direction;
+
+  if (targetIndex < 0 || targetIndex >= questions.length) return;
+
+  lazyCurrentIndex = targetIndex;
+  jumpToQuestion(lazyCurrentIndex);
+  updateLazyPanel();
+  requestAnimationFrame(positionLazyPanel);
+}
+
+function updateLazyPanel() {
+  const panel = document.getElementById("lazyPanel");
+  const title = document.getElementById("lazyQuestionTitle");
+  const answerContainer = document.getElementById("lazyAnswerButtons");
+
+  if (!panel || !title || !answerContainer || questions.length === 0) {
+    if (title) title.textContent = "No questions loaded";
+    if (answerContainer) answerContainer.innerHTML = "";
+    return;
+  }
+
+  lazyCurrentIndex = Math.max(0, Math.min(lazyCurrentIndex, questions.length - 1));
+
+  const question = questions[lazyCurrentIndex];
+  const selected = document.querySelector(
+    `input[name="q${lazyCurrentIndex}"]:checked`
+  );
+
+  title.textContent = `Question #${lazyCurrentIndex + 1} of ${questions.length}`;
+  answerContainer.innerHTML = "";
+
+  question.options.forEach((option, optionIndex) => {
+    const letter = lazyOptionLetter(optionIndex);
+    const radio = document.querySelector(
+      `input[name="q${lazyCurrentIndex}"][value="${optionIndex}"]`
+    );
+
+    const answerButton = document.createElement("button");
+    answerButton.type = "button";
+    answerButton.textContent = letter;
+    answerButton.title = option;
+    answerButton.setAttribute("aria-label", `Select answer ${letter}`);
+    answerButton.disabled = quizSubmitted || !radio || radio.disabled;
+    answerButton.onclick = () => chooseLazyAnswer(optionIndex);
+
+    if (selected && Number(selected.value) === optionIndex) {
+      answerButton.classList.add("lazy-selected");
+    }
+
+    const instantMode = document.getElementById("instantToggle").checked;
+
+    // Instant feedback locks the radio buttons immediately after selection.
+    const instantAnswered = instantMode && radio && radio.disabled;
+
+    if (
+        (quizSubmitted || instantAnswered) &&
+        optionIndex === question.answer
+    ) {
+        answerButton.classList.add("lazy-correct");
+    
+    } else if (
+        (quizSubmitted || instantAnswered) &&
+        selected &&
+        Number(selected.value) === optionIndex &&
+        optionIndex !== question.answer
+    ) {
+        answerButton.classList.add("lazy-wrong");
+    
+    } else if (selected && Number(selected.value) === optionIndex) {
+        answerButton.classList.add("lazy-selected");
+    } else if (
+      quizSubmitted &&
+      selected &&
+      Number(selected.value) === optionIndex &&
+      optionIndex !== question.answer
+    ) {
+      answerButton.classList.add("lazy-wrong");
+    }
+
+    answerContainer.appendChild(answerButton);
+  });
+
+  document.getElementById("lazyPrev").disabled = lazyCurrentIndex === 0;
+  document.getElementById("lazyNext").disabled = lazyCurrentIndex === questions.length - 1;
+
+  if (!panel.hidden) {
+    requestAnimationFrame(positionLazyPanel);
+  }
+}
+
+function setupLazyButtonDragging() {
+  const button = document.getElementById("lazyToggle");
+
+  button.addEventListener("pointerdown", event => {
+    if (!lazyButtonEnabled) return;
+
+    const rect = button.getBoundingClientRect();
+
+    lazyDragStart = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      left: rect.left,
+      top: rect.top
+    };
+
+    lazyDragged = false;
+    button.setPointerCapture(event.pointerId);
+  });
+
+  button.addEventListener("pointermove", event => {
+    if (!lazyDragStart || event.pointerId !== lazyDragStart.pointerId) return;
+
+    const dx = event.clientX - lazyDragStart.x;
+    const dy = event.clientY - lazyDragStart.y;
+
+    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) lazyDragged = true;
+    if (!lazyDragged) return;
+
+    event.preventDefault();
+
+    const left = Math.max(
+      12,
+      Math.min(lazyDragStart.left + dx, window.innerWidth - button.offsetWidth - 20)
+    );
+    const top = Math.max(
+      0,
+      Math.min(lazyDragStart.top + dy, window.innerHeight - button.offsetHeight)
+    );
+
+    button.style.left = `${left}px`;
+    button.style.top = `${top}px`;
+    button.style.right = "auto";
+    button.style.bottom = "auto";
+
+    if (!document.getElementById("lazyPanel").hidden) {
+      positionLazyPanel();
+    }
+  });
+
+  function finishDrag(event) {
+    if (!lazyDragStart || event.pointerId !== lazyDragStart.pointerId) return;
+
+    if (lazyDragged) {
+      saveLazyButtonPosition();
+      lazyIgnoreNextClick = true;
+    }
+
+    lazyDragStart = null;
+  }
+
+  button.addEventListener("pointerup", finishDrag);
+  button.addEventListener("pointercancel", finishDrag);
+
+  button.addEventListener("click", () => {
+    if (lazyIgnoreNextClick) {
+      lazyIgnoreNextClick = false;
+      return;
+    }
+    toggleLazyPanel();
+  });
+}
+
+setupLazyButtonDragging();
+
+window.addEventListener("scroll", () => {
+  const panel = document.getElementById("lazyPanel");
+  if (lazyButtonEnabled && panel && !panel.hidden) {
+    lazyCurrentIndex = getNearestLazyQuestionIndex();
+    updateLazyPanel();
+  }
+}, { passive: true });
+
+window.addEventListener("resize", () => {
+  const panel = document.getElementById("lazyPanel");
+  if (panel && !panel.hidden) positionLazyPanel();
+});
+
 
 /* Reset */
 function resetQuiz() {
